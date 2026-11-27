@@ -134,7 +134,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   .jeito, .agentes-lista { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 760px) {
-  .cena3d { top: -6px; right: -6vw; width: 58vw; height: 150px; }
+  .cena3d { top: -6px; right: 0; width: 58vw; height: 160px; }
 }
 @media (max-width: 480px) {
   .topo nav { gap: 14px; }
@@ -332,11 +332,11 @@ function montar() {
   cena.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   cena.environmentIntensity = .9;
   const cam = new THREE.PerspectiveCamera(32, 1, .1, 50);
-  cam.position.set(0, 0, 9.2);
+  cam.position.set(0, 0, 10.8);                         // longe o bastante para as órbitas caberem inteiras
 
   const grupo = new THREE.Group();
   grupo.rotation.set(.35, -.5, 0);
-  grupo.position.set(.9, .35, 0);
+  grupo.position.set(.4, .2, 0);
   cena.add(grupo);
 
   const o = new THREE.Mesh(
@@ -352,14 +352,14 @@ function montar() {
     const pivo = new THREE.Group();
     pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
     const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
-    bola.position.x = 2.25 + i * .22;
+    bola.position.x = 1.95 + i * .2;
     pivo.add(bola);
     grupo.add(pivo);
     return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1 };
   });
   document.querySelectorAll('[data-orbita]').forEach(a => {
     const orb = orbitas[+a.dataset.orbita];
-    const liga = () => (orb.alvo = 2.4), desliga = () => (orb.alvo = 1);
+    const liga = () => (orb.alvo = 2), desliga = () => (orb.alvo = 1);
     a.addEventListener('pointerenter', liga); a.addEventListener('pointerleave', desliga);
     a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
   });
