@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Molde da imagem de compartilhamento (og.png, 1200×630).
+     Para gerar de novo: abrir esta página num navegador com a janela em 1200×630 e tirar
+     uma captura da tela inteira quando o atributo data-pronto aparecer no <html>. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #10162B; color: #EEF1FA; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 70px 80px; font-family: "Instrument Sans", system-ui, sans-serif; }
+  h1 { margin: 0; font: 800 150px/.9 "Bricolage Grotesque", sans-serif; letter-spacing: -.045em; font-variation-settings: "opsz" 96; }
+  ul { list-style: none; margin: 18px 0 0; padding: 0; font: 700 40px/1.22 "Bricolage Grotesque", sans-serif; letter-spacing: -.025em; }
+  li span { background: linear-gradient(#FFD23F, #FFD23F) 0 100% / 100% .14em no-repeat; padding-bottom: .05em; }
+  li .resto { background: none; color: #A9B2D0; }
+  .rodape { position: absolute; left: 80px; right: 80px; bottom: 58px; display: flex; justify-content: space-between; align-items: baseline; font-size: 27px; color: #A9B2D0; }
+  .rodape b { color: #EEF1FA; font-weight: 600; }
+  .dominio { font: 700 30px/1 "Bricolage Grotesque", sans-serif; color: #FFD23F; letter-spacing: -.01em; }
+  #o3d { position: absolute; right: 30px; top: 40px; width: 420px; height: 420px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>o Luiz</h1>
+  <ul>
+    <li><span>do Converter para Mac,</span></li>
+    <li><span>do projetor que se ajusta sozinho</span></li>
+    <li><span class="resto">e do </span><span>videokê do outro Luiz.</span></li>
+  </ul>
+  <div class="rodape"><span><b>Luiz Claudio</b>, engenheiro full stack</span><span class="dominio">oluiz.dev</span></div>
+  <div id="o3d"></div>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const caixa = document.getElementById('o3d');
+const render = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+render.setPixelRatio(2);
+render.setSize(420, 420);
+render.toneMapping = THREE.NeutralToneMapping;
+caixa.appendChild(render.domElement);
+const cena = new THREE.Scene();
+cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), .04).texture;
+cena.environmentIntensity = .9;
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 60);
+cam.position.set(0, 0, 2.85 / Math.tan(THREE.MathUtils.degToRad(16)));
+const grupo = new THREE.Group();
+grupo.rotation.set(.35, -.5, 0);
+cena.add(grupo);
+const o = new THREE.Mesh(new THREE.TorusGeometry(1.3, .5, 72, 220),
+  new THREE.MeshPhysicalMaterial({ color: '#FFD23F', roughness: .2, clearcoat: 1, clearcoatRoughness: .12 }));
+o.rotation.set(.55, .7, 0);
+grupo.add(o);
+const matBola = new THREE.MeshPhysicalMaterial({ color: '#EEF1FA', roughness: .3, clearcoat: .6 });
+[0, 1, 2].forEach(i => {
+  const pivo = new THREE.Group();
+  pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8 + 1.5 + i * 1.9);
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
+  bola.position.x = 1.95 + i * .2;
+  pivo.add(bola);
+  grupo.add(pivo);
+});
+await document.fonts.ready;
+render.render(cena, cam);
+document.documentElement.dataset.pronto = '1';
+</script>
+</body>
+</html>
