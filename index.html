@@ -98,6 +98,13 @@ h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: 
 .links a { text-underline-offset: 4px; }
 .tambem { margin: 28px 0 0; padding-top: 24px; border-top: 1px dashed var(--linha); color: var(--tinta-suave); max-width: 64ch; }
 
+/* agentes de código */
+.agentes-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 48px; margin: 0; }
+.agentes-lista div { border-left: 3px solid var(--marca); padding-left: 16px; }
+.agentes-lista dt { font: 700 1.15rem/1.3 var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
+.agentes-lista dd { margin: 0; color: var(--tinta-suave); max-width: 46ch; }
+.regra { margin: 40px 0 0; font: 700 clamp(1.3rem, 2.6vw, 1.7rem)/1.3 var(--display); letter-spacing: -.015em; max-width: 34ch; }
+
 /* jeito de trabalhar */
 .jeito { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; }
 .jeito p { margin: 0 0 14px; color: var(--tinta-suave); max-width: 56ch; }
@@ -108,7 +115,7 @@ h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: 
 footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--tinta-suave); font-size: .95rem; }
 
 @media (max-width: 760px) {
-  .jeito { grid-template-columns: 1fr; gap: 32px; }
+  .jeito, .agentes-lista { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 480px) {
   .abertura { padding: 28px 0 56px; }
@@ -130,6 +137,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
     <a class="dominio" href="./">oluiz.dev</a>
     <nav aria-label="Principal">
       <a href="#projetos">Projetos</a>
+      <a href="#agentes">Agentes</a>
       <a href="#jeito">Como trabalho</a>
     </nav>
   </header>
@@ -197,18 +205,33 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
     </div>
   </section>
 
+  <section id="agentes" aria-labelledby="t-agentes">
+    <div class="wrap">
+      <h2 id="t-agentes">Com agentes de código</h2>
+      <p class="intro">Uso o Claude Code todo dia, no trabalho e nos projetos pessoais. Mais do que pedir código, monto o ambiente para os agentes trabalharem com regras claras e com alguém conferindo o resultado. O Converter e esta página foram feitos assim.</p>
+      <dl class="agentes-lista">
+        <div><dt>Um agente para cada parte do sistema</dt><dd>Agentes especialistas para API, telas, alarmes e investigação de dados, cada um com as regras daquela área e acesso só ao que precisa.</dd></div>
+        <div><dt>Quem confere não é quem escreveu</dt><dd>Um verificador independente roda a rota, abre a tela e reproduz o caso antes de aprovar. Só depois vêm o code review e a revisão de usabilidade.</dd></div>
+        <div><dt>Do card à pull request</dt><dd>Um orquestrador pega os cards marcados no Jira, implementa cada um numa worktree separada e abre a PR. Fazer o merge continua sendo decisão de uma pessoa.</dd></div>
+        <div><dt>Skills para o trabalho repetitivo</dt><dd>Commits semânticos em português, notas de novidades em três idiomas e vídeos de tour e de demonstração gerados a partir das telas reais do produto.</dd></div>
+        <div><dt>Teste no aparelho, não só no código</dt><dd>O agente abre o app no simulador do iPhone e no emulador Android, toca na tela e confere o que aparece antes de dizer que terminou.</dd></div>
+        <div><dt>Ferramentas para o próprio Claude Code</dt><dd>Fiz o Placar, um painel lateral com o checklist e o histórico de cada sessão, além de hooks e regras para escolher o modelo e o esforço certos para cada tarefa.</dd></div>
+      </dl>
+      <p class="regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</p>
+    </div>
+  </section>
+
   <section id="jeito" aria-labelledby="t-jeito">
     <div class="wrap jeito">
       <div>
         <h2 id="t-jeito">Como eu trabalho</h2>
         <p>Antes de corrigir um bug, escrevo o teste que reproduz o problema. Prefiro mudança pequena, que dá para revisar, e biblioteca pronta quando ela resolve.</p>
-        <p>Uso agentes de IA todo dia, mas a regra é simples: a IA escreve, eu assino. Só dou algo por pronto depois de ver funcionando, e se não sei explicar o código, ele não entra.</p>
         <p>Já integrei sistema com motor de crédito, onde um erro custa dinheiro de verdade, fiz app que acha produto no estoque por RFID e criei uma ferramenta interna sem código que acabou com pedidos repetidos ao time de desenvolvimento. Também participei de um freela em equipe, o NerdOfertas.</p>
         <p>Escrevo sobre programação com IA, React Native e back-end <a href="https://www.linkedin.com/in/luizincode/">no LinkedIn</a>.</p>
       </div>
       <ul class="ferramentas" aria-label="Ferramentas que uso">
         <li>TypeScript</li><li>Node.js</li><li>NestJS</li><li>React</li><li>Next.js</li><li>React Native</li><li>Expo</li>
-        <li>GraphQL</li><li>Redis</li><li>SQL</li><li>Docker</li><li>AWS</li><li>Cloudflare</li><li>Firebase</li><li>Claude Code</li>
+        <li>GraphQL</li><li>Redis</li><li>SQL</li><li>Docker</li><li>AWS</li><li>Cloudflare</li><li>Firebase</li><li>Claude Code</li><li>MCP</li><li>opencode</li>
       </ul>
     </div>
   </section>
