@@ -277,13 +277,15 @@ addEventListener('DOMContentLoaded', () => {
   gsap.registerPlugin(SplitText, ScrollTrigger);
   document.fonts.ready.then(() => {
     const h1 = document.querySelector('.abertura h1');
-    const letras = SplitText.create(h1, { type: 'chars', mask: 'chars' }).chars;
+    const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
+    const letras = divisao.chars;
     const linhas = gsap.utils.toArray('.apelidos li');
     const marcas = gsap.utils.toArray('.apelidos a');
     gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
     raiz.classList.remove('anim');
     gsap.timeline({ defaults: { ease: 'power4.out' } })
-      .from(letras, { yPercent: 115, duration: 1, stagger: .05 })
+      // a máscara só serve para a subida: depois volta o texto inteiro, sem corte nas letras
+      .from(letras, { yPercent: 115, duration: 1, stagger: .05, onComplete: () => divisao.revert() })
       .from(linhas, { y: 30, autoAlpha: 0, duration: .8, stagger: .1 }, '-=.55')
       .fromTo(marcas, { backgroundSize: '0% .28em' },
         { backgroundSize: '100% .28em', duration: .7, ease: 'power2.inOut', stagger: .12, clearProps: 'backgroundSize' }, '-=.45')
