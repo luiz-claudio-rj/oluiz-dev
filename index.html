@@ -12,6 +12,13 @@
 <meta property="og:description" content="Converter para Mac, Auto Ajuste e o app do Videokê do Luiz.">
 <meta property="og:url" content="https://oluiz.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+  // Esconde a abertura só se for animar; sem GSAP em 3 s, mostra assim mesmo.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('anim');
+    setTimeout(() => { if (!window.gsap) document.documentElement.classList.remove('anim'); }, 3000);
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
@@ -65,6 +72,15 @@ a { color: inherit; }
 .topo nav a { text-decoration: none; color: var(--tinta-suave); }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
 
+/* "o" em 3D (three.js) atrás da abertura */
+main { overflow-x: clip; }
+.hero3d { position: relative; }
+.cena3d { position: absolute; top: -70px; right: 0; width: min(46vw, 560px); height: 480px; pointer-events: none; z-index: 0; }
+.cena3d canvas { width: 100% !important; height: 100% !important; display: block; }
+.abertura { position: relative; z-index: 1; }
+.anim .abertura h1, .anim .apelidos li, .anim .bio, .anim .contatos { visibility: hidden; }
+.marca-regra { background: linear-gradient(var(--marca), var(--marca)) 0 90% / 100% .3em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
 /* abertura: "o Luiz do Converter, do projetor…" — o elemento marcante da página */
 .abertura { padding: 56px 0 72px; }
 .abertura h1 { margin: 0; font: 800 clamp(3.2rem, 11vw, 7.5rem)/.92 var(--display); letter-spacing: -.045em; font-variation-settings: "opsz" 96; }
@@ -117,7 +133,12 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 @media (max-width: 760px) {
   .jeito, .agentes-lista { grid-template-columns: 1fr; gap: 32px; }
 }
+@media (max-width: 760px) {
+  .cena3d { top: -6px; right: -6vw; width: 58vw; height: 150px; }
+}
 @media (max-width: 480px) {
+  .topo nav { gap: 14px; }
+  .topo nav a[href="#jeito"] { display: none; }
   .abertura { padding: 28px 0 56px; }
   section { padding: 56px 0; }
   .projeto { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
@@ -144,12 +165,14 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 </div>
 
 <main id="conteudo">
+  <div class="hero3d">
+  <div class="cena3d" id="cena3d" aria-hidden="true"></div>
   <div class="wrap abertura">
     <h1>o Luiz</h1>
     <ul class="apelidos" aria-label="Projetos">
-      <li><a href="#converter">do Converter,</a></li>
-      <li><a href="#auto-ajuste">do projetor que se ajusta sozinho</a></li>
-      <li><span class="resto">e do </span><a href="#videoke">karaokê do outro Luiz.</a></li>
+      <li><a href="#converter" data-orbita="0">do Converter,</a></li>
+      <li><a href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
+      <li><span class="resto">e do </span><a href="#videoke" data-orbita="2">karaokê do outro Luiz.</a></li>
     </ul>
     <p class="bio">Sou <strong>Luiz Claudio</strong>, engenheiro full stack no Rio de Janeiro. Comecei no mobile, com React Native, e fui descendo até o back-end e o banco de dados. Gosto do código que ninguém vê: a fila que não trava, a API que aguenta o pico, o bug corrigido pela causa.</p>
     <p class="bio">De dia trabalho numa plataforma de IoT. No resto do tempo faço apps pequenos para problemas que eu mesmo tenho, e solto para quem quiser usar.</p>
@@ -158,6 +181,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
       <li><a href="https://github.com/luiz-claudio-rj">GitHub</a></li>
       <li><a href="mailto:oi@oluiz.dev">oi@oluiz.dev</a></li>
     </ul>
+  </div>
   </div>
 
   <section id="projetos" aria-labelledby="t-projetos">
@@ -217,7 +241,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
         <div><dt>Teste no aparelho, não só no código</dt><dd>O agente abre o app no simulador do iPhone e no emulador Android, toca na tela e confere o que aparece antes de dizer que terminou.</dd></div>
         <div><dt>Ferramentas para o próprio Claude Code</dt><dd>Fiz o Placar, um painel lateral com o checklist e o histórico de cada sessão, além de hooks e regras para escolher o modelo e o esforço certos para cada tarefa.</dd></div>
       </dl>
-      <p class="regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</p>
+      <p class="regra"><span class="marca-regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</span></p>
     </div>
   </section>
 
@@ -242,5 +266,151 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="wrap">Luiz Claudio. Feito à mão e hospedado de graça no GitHub Pages.</div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
+<script>
+/* Abertura com GSAP: um momento só, na chegada. Depois a página fica quieta. */
+addEventListener('DOMContentLoaded', () => {
+  const raiz = document.documentElement;
+  if (!raiz.classList.contains('anim') || !window.gsap || !window.SplitText) { raiz.classList.remove('anim'); return; }
+  gsap.registerPlugin(SplitText, ScrollTrigger);
+  document.fonts.ready.then(() => {
+    const h1 = document.querySelector('.abertura h1');
+    const letras = SplitText.create(h1, { type: 'chars', mask: 'chars' }).chars;
+    const linhas = gsap.utils.toArray('.apelidos li');
+    const marcas = gsap.utils.toArray('.apelidos a');
+    gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
+    raiz.classList.remove('anim');
+    gsap.timeline({ defaults: { ease: 'power4.out' } })
+      .from(letras, { yPercent: 115, duration: 1, stagger: .05 })
+      .from(linhas, { y: 30, autoAlpha: 0, duration: .8, stagger: .1 }, '-=.55')
+      .fromTo(marcas, { backgroundSize: '0% .28em' },
+        { backgroundSize: '100% .28em', duration: .7, ease: 'power2.inOut', stagger: .12, clearProps: 'backgroundSize' }, '-=.45')
+      .from(['.bio', '.contatos'], { y: 18, autoAlpha: 0, duration: .7, stagger: .1 }, '-=.5');
+
+    // a regra de trabalho ganha o marca-texto quando chega na tela
+    gsap.fromTo('.marca-regra', { backgroundSize: '0% .3em' }, {
+      backgroundSize: '100% .3em', duration: 1.1, ease: 'power2.inOut',
+      scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true },
+    });
+  });
+});
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28",
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js": "sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9"
+  }
+}
+</script>
+<script type="module">
+/* O "o" de oluiz.dev em 3D, com os três projetos orbitando.
+   Passar o mouse num "do Converter…" da abertura aumenta o projeto correspondente. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+function montar() {
+  const caixa = document.getElementById('cena3d');
+  if (!caixa) return;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let render;
+  try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
+  catch { caixa.remove(); return; }                       // sem WebGL a página segue sem o 3D
+  render.setPixelRatio(Math.min(devicePixelRatio, 2));
+  render.toneMapping = THREE.NeutralToneMapping;      // mantém o amarelo saturado
+  caixa.appendChild(render.domElement);
+
+  const cena = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(render);
+  cena.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  cena.environmentIntensity = .9;
+  const cam = new THREE.PerspectiveCamera(32, 1, .1, 50);
+  cam.position.set(0, 0, 9.2);
+
+  const grupo = new THREE.Group();
+  grupo.rotation.set(.35, -.5, 0);
+  grupo.position.set(.9, .35, 0);
+  cena.add(grupo);
+
+  const o = new THREE.Mesh(
+    new THREE.TorusGeometry(1.3, .5, 72, 220),
+    new THREE.MeshPhysicalMaterial({ color: '#FFD23F', roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 }),
+  );
+  grupo.add(o);
+
+  const corTinta = () => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() || '#141B34';
+  const matBola = new THREE.MeshPhysicalMaterial({ color: corTinta(), roughness: .3, clearcoat: .6 });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { matBola.color.set(corTinta()); desenhar(); });
+  const orbitas = [0, 1, 2].map(i => {
+    const pivo = new THREE.Group();
+    pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
+    bola.position.x = 2.25 + i * .22;
+    pivo.add(bola);
+    grupo.add(pivo);
+    return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1 };
+  });
+  document.querySelectorAll('[data-orbita]').forEach(a => {
+    const orb = orbitas[+a.dataset.orbita];
+    const liga = () => (orb.alvo = 2.4), desliga = () => (orb.alvo = 1);
+    a.addEventListener('pointerenter', liga); a.addEventListener('pointerleave', desliga);
+    a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
+  });
+
+  // o mouse inclina o "o"; a rolagem gira um pouco mais
+  const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
+  addEventListener('pointermove', e => {
+    mira.x = (e.clientX / innerWidth - .5) * .9;
+    mira.y = (e.clientY / innerHeight - .5) * .7;
+  }, { passive: true });
+
+  const ajustar = () => {
+    const { width, height } = caixa.getBoundingClientRect();
+    if (!width || !height) return;
+    render.setSize(width, height, false);
+    cam.aspect = width / height;
+    cam.updateProjectionMatrix();
+    desenhar();
+  };
+  const desenhar = () => render.render(cena, cam);
+  new ResizeObserver(ajustar).observe(caixa);
+  ajustar();
+
+  if (quieto) return;                                     // movimento reduzido: fica parado, já desenhado
+
+  // entrada: o "o" cresce com um quique, junto com a abertura do GSAP
+  o.scale.setScalar(.001);
+  if (window.gsap) gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.6, ease: 'elastic.out(1, .55)', delay: .35 });
+  else o.scale.setScalar(1);
+
+  let visivel = true, ultimo = performance.now(), t = 0;
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) { ultimo = performance.now(); requestAnimationFrame(quadro); } }).observe(caixa);
+  function quadro(agora) {
+    if (!visivel || document.hidden) return;
+    const dt = Math.min((agora - ultimo) / 1000, .05); ultimo = agora; t += dt;
+    atual.x += (mira.x - atual.x) * .05;
+    atual.y += (mira.y - atual.y) * .05;
+    o.rotation.x = t * .25 + atual.y;
+    o.rotation.y = t * .35 + atual.x + scrollY * .0025;
+    for (const orb of orbitas) {
+      orb.pivo.rotation.z += orb.vel * dt;
+      orb.escala += (orb.alvo - orb.escala) * .12;
+      orb.bola.scale.setScalar(orb.escala);
+    }
+    desenhar();
+    requestAnimationFrame(quadro);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && visivel) { ultimo = performance.now(); requestAnimationFrame(quadro); } });
+  requestAnimationFrame(quadro);
+}
+montar();
+</script>
 </body>
 </html>
