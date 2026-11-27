@@ -13,10 +13,12 @@
 <meta property="og:url" content="https://oluiz.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
-  // Esconde a abertura só se for animar; sem GSAP em 3 s, mostra assim mesmo.
+  // Esconde a abertura só se for animar. Se a animação não começar em 3 s (biblioteca
+  // fora do ar, erro no script, rede lenta), mostra o texto assim mesmo.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('anim');
-    setTimeout(() => { if (!window.gsap) document.documentElement.classList.remove('anim'); }, 3000);
+    const raiz = document.documentElement;
+    raiz.classList.add('anim');
+    setTimeout(() => { if (!raiz.dataset.abriu) raiz.classList.remove('anim'); }, 3000);
   }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,64 +64,74 @@ body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 1.062
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 4px; }
 .wrap { width: min(980px, 100% - 32px); margin-inline: auto; }
-.pular { position: absolute; left: -999px; top: 8px; background: var(--superficie); padding: 8px 12px; z-index: 9; }
+.pular { position: absolute; left: -999px; top: 6px; background: var(--superficie); padding: 8px 12px; z-index: 9; border-radius: 8px; box-shadow: 0 4px 16px rgba(20, 27, 52, .18); }
 .pular:focus { left: 16px; }
 
 /* topo */
-.topo { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: .95rem; }
-.topo .dominio { font: 700 1.05rem/1 var(--display); text-decoration: none; }
+.topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font-size: .95rem; }
+.topo .dominio { font: 700 1.05rem/1 var(--display); text-decoration: none; padding-block: 8px; }
 .topo nav { display: flex; gap: 20px; }
-.topo nav a { text-decoration: none; color: var(--tinta-suave); }
+.topo nav a { text-decoration: none; color: var(--tinta-suave); padding-block: 8px; }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
 
-/* "o" em 3D (three.js) atrás da abertura */
+/* "o" em 3D (three.js) ao lado da abertura, nunca por baixo do texto.
+   No computador o script coloca a área no espaço livre à direita da bio;
+   no celular ela fica numa faixa própria acima do nome. */
 main { overflow-x: clip; }
 .hero3d { position: relative; }
-.cena3d { position: absolute; top: -70px; right: 0; width: min(46vw, 560px); height: 480px; pointer-events: none; z-index: 0; }
+.cena3d { position: absolute; top: 0; right: 0; width: 0; height: 0; pointer-events: none; }
 .cena3d canvas { width: 100% !important; height: 100% !important; display: block; }
-.abertura { position: relative; z-index: 1; }
+.abertura { position: relative; }
 .anim .abertura h1, .anim .apelidos li, .anim .bio, .anim .contatos { visibility: hidden; }
-.marca-regra { background: linear-gradient(var(--marca), var(--marca)) 0 90% / 100% .3em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* marca-texto: no claro passa atrás da base das letras; no escuro desce para baixo delas,
+   senão as pernas do "p" e do "j" ficam brancas sobre amarelo */
+.marcado { background: linear-gradient(var(--marca), var(--marca)) 0 88% / 100% .28em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .marcado { background-position: 0 100%; background-size: 100% .14em; padding-bottom: .06em; }
+}
+:root[data-theme="dark"] .marcado { background-position: 0 100%; background-size: 100% .14em; padding-bottom: .06em; }
 
 /* abertura: "o Luiz do Converter, do projetor…" — o elemento marcante da página */
-.abertura { padding: 56px 0 72px; }
+.abertura { padding: 48px 0 72px; }
 .abertura h1 { margin: 0; font: 800 clamp(3.2rem, 11vw, 7.5rem)/.92 var(--display); letter-spacing: -.045em; font-variation-settings: "opsz" 96; }
 .apelidos { list-style: none; margin: 10px 0 0; padding: 0; font: 700 clamp(1.7rem, 5.4vw, 3.4rem)/1.12 var(--display); letter-spacing: -.03em; }
-.apelidos a { text-decoration: none; background: linear-gradient(var(--marca), var(--marca)) 0 88% / 100% .28em no-repeat; transition: background-size .25s ease; }
-.apelidos a:hover, .apelidos a:focus-visible { background-size: 100% 88%; color: #141B34; }
+.apelidos a { text-decoration: none; transition: background-size .25s ease; }
+.apelidos a:hover, .apelidos a:focus-visible,
+:root .apelidos a.marcado:hover, :root .apelidos a.marcado:focus-visible { background-size: 100% 88%; color: #141B34; }
 .apelidos .resto { color: var(--tinta-suave); }
-.bio { max-width: 56ch; margin: 36px 0 0; font-size: 1.15rem; color: var(--tinta-suave); }
+.bio { max-width: 52ch; margin: 36px 0 0; font-size: 1.15rem; color: var(--tinta-suave); }
 .bio strong { color: var(--tinta); font-weight: 600; }
 .bio + .bio { margin-top: 14px; }
-.contatos { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 24px 0 0; padding: 0; list-style: none; font-weight: 600; }
-.contatos a { text-underline-offset: 4px; }
+.contatos { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 16px 0 0; padding: 0; list-style: none; font-weight: 600; }
+.contatos a { display: inline-block; padding-block: 8px; text-underline-offset: 4px; }
 
 /* seções */
 section { padding: 72px 0; border-top: 1px solid var(--linha); }
 h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: -.025em; margin: 0 0 10px; }
-.intro { color: var(--tinta-suave); max-width: 60ch; margin: 0 0 36px; }
+.intro { color: var(--tinta-suave); max-width: 56ch; margin: 0 0 36px; }
 
 /* projetos: linhas, não cartões */
 .projetos { list-style: none; margin: 0; padding: 0; }
 .projeto { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 22px; padding: 28px 0; border-top: 1px solid var(--linha); scroll-margin-top: 24px; }
 .projeto:first-child { border-top: 0; padding-top: 0; }
-.projeto:target h3 { background: linear-gradient(var(--marca), var(--marca)) 0 90% / 100% .3em no-repeat; }
 .icone { width: 76px; height: 76px; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--linha); display: grid; place-items: center; }
 .icone img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.icone.letra { background: var(--marca); color: #141B34; font: 800 2.2rem/1 var(--display); box-shadow: none; }
 .projeto h3 { display: inline; font: 700 1.45rem/1.25 var(--display); letter-spacing: -.015em; margin: 0; }
+.projeto:target h3 { background: linear-gradient(var(--marca), var(--marca)) 0 100% / 100% .14em no-repeat; padding-bottom: .06em; }
 .projeto p { margin: 8px 0 12px; max-width: 58ch; color: var(--tinta-suave); }
 .onde { font-size: .92rem; color: var(--tinta-suave); margin: 0 0 12px; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 600; }
 .links a { text-underline-offset: 4px; }
-.tambem { margin: 28px 0 0; padding-top: 24px; border-top: 1px dashed var(--linha); color: var(--tinta-suave); max-width: 64ch; }
+.tambem { margin: 28px 0 0; padding-top: 24px; border-top: 1px dashed var(--linha); color: var(--tinta-suave); }
+.tambem span { display: block; max-width: 56ch; }
 
 /* agentes de código */
 .agentes-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 48px; margin: 0; }
 .agentes-lista div { border-left: 3px solid var(--marca); padding-left: 16px; }
 .agentes-lista dt { font: 700 1.15rem/1.3 var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
 .agentes-lista dd { margin: 0; color: var(--tinta-suave); max-width: 46ch; }
-.regra { margin: 40px 0 0; font: 700 clamp(1.3rem, 2.6vw, 1.7rem)/1.3 var(--display); letter-spacing: -.015em; max-width: 34ch; }
+.regra { margin: 40px 0 0; font: 700 clamp(1.3rem, 2.6vw, 1.7rem)/1.35 var(--display); letter-spacing: -.015em; max-width: 40ch; text-wrap: balance; }
 
 /* jeito de trabalhar */
 .jeito { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; }
@@ -127,23 +139,23 @@ h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: 
 .ferramentas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
 .ferramentas li { padding: 5px 12px; border-radius: 999px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); font-size: .95rem; }
 
-
 footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--tinta-suave); font-size: .95rem; }
 
+@media (max-width: 860px) {
+  /* sem espaço livre ao lado da bio: o 3D ganha uma faixa própria acima do nome */
+  .cena3d { top: 0; right: 0; width: 62vw; height: 132px; }
+  .abertura { padding-top: 136px; }
+}
 @media (max-width: 760px) {
   .jeito, .agentes-lista { grid-template-columns: 1fr; gap: 32px; }
 }
-@media (max-width: 760px) {
-  .cena3d { top: -6px; right: 0; width: 58vw; height: 160px; }
-}
 @media (max-width: 480px) {
-  .topo nav { gap: 14px; }
-  .topo nav a[href="#jeito"] { display: none; }
-  .abertura { padding: 28px 0 56px; }
+  .topo nav { gap: 12px; font-size: .9rem; }
+  .abertura { padding: 128px 0 56px; }
+  .cena3d { height: 124px; }
   section { padding: 56px 0; }
   .projeto { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
   .icone { width: 56px; height: 56px; border-radius: 14px; }
-  .icone.letra { font-size: 1.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -159,7 +171,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
     <nav aria-label="Principal">
       <a href="#projetos">Projetos</a>
       <a href="#agentes">Agentes</a>
-      <a href="#jeito">Como trabalho</a>
+      <a href="#jeito">Como eu trabalho</a>
     </nav>
   </header>
 </div>
@@ -170,9 +182,9 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="wrap abertura">
     <h1>o Luiz</h1>
     <ul class="apelidos" aria-label="Projetos">
-      <li><a href="#converter" data-orbita="0">do Converter,</a></li>
-      <li><a href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
-      <li><span class="resto">e do </span><a href="#videoke" data-orbita="2">karaokê do outro Luiz.</a></li>
+      <li><a class="marcado" href="#converter" data-orbita="0">do Converter para Mac,</a></li>
+      <li><a class="marcado" href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
+      <li><span class="resto">e do </span><a class="marcado" href="#videoke" data-orbita="2">videokê do outro Luiz.</a></li>
     </ul>
     <p class="bio">Sou <strong>Luiz Claudio</strong>, engenheiro full stack no Rio de Janeiro. Comecei no mobile, com React Native, e fui descendo até o back-end e o banco de dados. Gosto do código que ninguém vê: a fila que não trava, a API que aguenta o pico, o bug corrigido pela causa.</p>
     <p class="bio">De dia trabalho numa plataforma de IoT. No resto do tempo faço apps pequenos para problemas que eu mesmo tenho, e solto para quem quiser usar.</p>
@@ -187,7 +199,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <section id="projetos" aria-labelledby="t-projetos">
     <div class="wrap">
       <h2 id="t-projetos">Projetos</h2>
-      <p class="intro">Todos no ar. O de karaokê fiz para um amigo.</p>
+      <p class="intro">Todos no ar.</p>
       <ol class="projetos">
         <li class="projeto" id="converter">
           <div class="icone"><img src="img/converter.svg" alt="" width="76" height="76"></div>
@@ -225,7 +237,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
           </div>
         </li>
       </ol>
-      <p class="tambem">Também gosto de automatizar a casa: o robô aspirador daqui é controlado por um app web que eu mesmo fiz.</p>
+      <p class="tambem"><span>Também gosto de automatizar a casa: o robô aspirador daqui é controlado por um app web que eu mesmo fiz.</span></p>
     </div>
   </section>
 
@@ -241,7 +253,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
         <div><dt>Teste no aparelho, não só no código</dt><dd>O agente abre o app no simulador do iPhone e no emulador Android, toca na tela e confere o que aparece antes de dizer que terminou.</dd></div>
         <div><dt>Ferramentas para o próprio Claude Code</dt><dd>Fiz o Placar, um painel lateral com o checklist e o histórico de cada sessão, além de hooks e regras para escolher o modelo e o esforço certos para cada tarefa.</dd></div>
       </dl>
-      <p class="regra"><span class="marca-regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</span></p>
+      <p class="regra"><span class="marcado marca-regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</span></p>
     </div>
   </section>
 
@@ -250,7 +262,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
       <div>
         <h2 id="t-jeito">Como eu trabalho</h2>
         <p>Antes de corrigir um bug, escrevo o teste que reproduz o problema. Prefiro mudança pequena, que dá para revisar, e biblioteca pronta quando ela resolve.</p>
-        <p>Já integrei sistema com motor de crédito, onde um erro custa dinheiro de verdade, fiz app que acha produto no estoque por RFID e criei uma ferramenta interna sem código que acabou com pedidos repetidos ao time de desenvolvimento. Também participei de um freela em equipe, o NerdOfertas.</p>
+        <p>Já integrei um sistema a um motor de crédito, onde um erro custa dinheiro de verdade, fiz um app que acha produto no estoque por RFID e criei uma ferramenta interna sem código que acabou com pedidos repetidos ao time de desenvolvimento. Também participei de um freela em equipe, o NerdOfertas.</p>
         <p>Escrevo sobre programação com IA, React Native e back-end <a href="https://www.linkedin.com/in/luizincode/">no LinkedIn</a>.</p>
       </div>
       <ul class="ferramentas" aria-label="Ferramentas que uso">
@@ -263,39 +275,53 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 </main>
 
 <footer>
-  <div class="wrap">Luiz Claudio. Feito à mão e hospedado de graça no GitHub Pages.</div>
+  <div class="wrap">Luiz Claudio. Feito com Claude Code e hospedado de graça no GitHub Pages.</div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
 <script>
-/* Abertura com GSAP: um momento só, na chegada. Depois a página fica quieta. */
+/* Abertura com GSAP: um momento só, na chegada, e curto (~1,2 s). Depois a página fica quieta.
+   Qualquer falha aqui mostra o texto na hora em vez de deixá-lo escondido. */
 addEventListener('DOMContentLoaded', () => {
   const raiz = document.documentElement;
-  if (!raiz.classList.contains('anim') || !window.gsap || !window.SplitText) { raiz.classList.remove('anim'); return; }
-  gsap.registerPlugin(SplitText, ScrollTrigger);
-  document.fonts.ready.then(() => {
-    const h1 = document.querySelector('.abertura h1');
-    const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
-    const letras = divisao.chars;
-    const linhas = gsap.utils.toArray('.apelidos li');
-    const marcas = gsap.utils.toArray('.apelidos a');
-    gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
-    raiz.classList.remove('anim');
-    gsap.timeline({ defaults: { ease: 'power4.out' } })
-      // a máscara só serve para a subida: depois volta o texto inteiro, sem corte nas letras
-      .from(letras, { yPercent: 115, duration: 1, stagger: .05, onComplete: () => divisao.revert() })
-      .from(linhas, { y: 30, autoAlpha: 0, duration: .8, stagger: .1 }, '-=.55')
-      .fromTo(marcas, { backgroundSize: '0% .28em' },
-        { backgroundSize: '100% .28em', duration: .7, ease: 'power2.inOut', stagger: .12, clearProps: 'backgroundSize' }, '-=.45')
-      .from(['.bio', '.contatos'], { y: 18, autoAlpha: 0, duration: .7, stagger: .1 }, '-=.5');
+  const mostrar = () => raiz.classList.remove('anim');
+  if (!raiz.classList.contains('anim')) return;
+  if (!window.gsap || !window.SplitText) return mostrar();
 
-    // a regra de trabalho ganha o marca-texto quando chega na tela
-    gsap.fromTo('.marca-regra', { backgroundSize: '0% .3em' }, {
-      backgroundSize: '100% .3em', duration: 1.1, ease: 'power2.inOut',
-      scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true },
-    });
+  // termina o marca-texto no tamanho que o CSS define (que muda no tema escuro)
+  const desenharMarca = (alvos, extra) => gsap.utils.toArray(alvos).map(el => {
+    const fim = getComputedStyle(el).backgroundSize;
+    return gsap.fromTo(el, { backgroundSize: '0% ' + fim.split(' ')[1] },
+      { backgroundSize: fim, ease: 'power2.inOut', clearProps: 'backgroundSize', ...extra });
+  });
+
+  try {
+    gsap.registerPlugin(SplitText);
+    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  } catch { return mostrar(); }
+
+  document.fonts.ready.then(() => {
+    if (!raiz.classList.contains('anim')) return;          // o limite de 3 s já mostrou o texto
+    try {
+      raiz.dataset.abriu = '1';
+      const h1 = document.querySelector('.abertura h1');
+      const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
+      const linhas = gsap.utils.toArray('.apelidos li');
+      gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
+      mostrar();
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
+        // a máscara só serve para a subida: depois volta o texto inteiro, sem corte nas letras
+        .from(divisao.chars, { yPercent: 115, duration: .7, stagger: .035, onComplete: () => divisao.revert() })
+        .from(linhas, { y: 24, autoAlpha: 0, duration: .6, stagger: .07 }, '-=.45')
+        .from(['.bio', '.contatos'], { y: 14, autoAlpha: 0, duration: .5, stagger: .06 }, '<.1');
+      desenharMarca('.apelidos a', { duration: .5, stagger: .09 }).forEach((tw, i) => tl.add(tw, .55 + i * .09));
+
+      if (window.ScrollTrigger) {
+        desenharMarca('.marca-regra', { duration: 1.1, scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true } });
+      }
+    } catch { gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
   });
 });
 </script>
@@ -311,34 +337,37 @@ addEventListener('DOMContentLoaded', () => {
   }
 }
 </script>
-<script type="module">
+<script>
 /* O "o" de oluiz.dev em 3D, com os três projetos orbitando.
-   Passar o mouse num "do Converter…" da abertura aumenta o projeto correspondente. */
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+   O three.js (~140 KB comprimido) só é baixado depois que a página abre, para não
+   atrasar o texto. Passar o mouse numa linha da abertura aumenta o projeto correspondente. */
+addEventListener('DOMContentLoaded', () => setTimeout(montar3D, 0));
 
-function montar() {
+async function montar3D() {
   const caixa = document.getElementById('cena3d');
   if (!caixa) return;
+  let THREE, RoomEnvironment;
+  try {
+    THREE = await import('three');
+    ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
+  } catch { caixa.remove(); return; }                     // sem o three.js a página segue sem o 3D
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let render;
   try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
-  catch { caixa.remove(); return; }                       // sem WebGL a página segue sem o 3D
+  catch { caixa.remove(); return; }                       // sem WebGL também
   render.setPixelRatio(Math.min(devicePixelRatio, 2));
-  render.toneMapping = THREE.NeutralToneMapping;      // mantém o amarelo saturado
+  render.toneMapping = THREE.NeutralToneMapping;          // mantém o amarelo saturado
   caixa.appendChild(render.domElement);
 
   const cena = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(render);
-  cena.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), .04).texture;
   cena.environmentIntensity = .9;
-  const cam = new THREE.PerspectiveCamera(32, 1, .1, 50);
-  cam.position.set(0, 0, 10.8);                         // longe o bastante para as órbitas caberem inteiras
+  const cam = new THREE.PerspectiveCamera(32, 1, .1, 60);
+  const RAIO = 2.85;                                      // maior distância das bolinhas ao centro, com folga
 
   const grupo = new THREE.Group();
   grupo.rotation.set(.35, -.5, 0);
-  grupo.position.set(.4, .2, 0);
   cena.add(grupo);
 
   const o = new THREE.Mesh(
@@ -349,7 +378,6 @@ function montar() {
 
   const corTinta = () => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() || '#141B34';
   const matBola = new THREE.MeshPhysicalMaterial({ color: corTinta(), roughness: .3, clearcoat: .6 });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { matBola.color.set(corTinta()); desenhar(); });
   const orbitas = [0, 1, 2].map(i => {
     const pivo = new THREE.Group();
     pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
@@ -366,6 +394,45 @@ function montar() {
     a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
   });
 
+  const desenhar = () => render.render(cena, cam);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { matBola.color.set(corTinta()); desenhar(); });
+
+  // No computador, a área do 3D vai para o espaço livre à direita da bio, abaixo das três linhas,
+  // para nunca ficar por baixo do texto. No celular quem posiciona é o CSS (faixa acima do nome).
+  const hero = caixa.parentElement;
+  const abertura = hero.querySelector('.abertura');
+  const pos = el => { let x = 0, y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
+  const posicionar = () => {
+    if (innerWidth <= 860) { caixa.removeAttribute('style'); return; }   // mesma largura do @media do CSS
+    const linhas = hero.querySelector('.apelidos'), bios = [...hero.querySelectorAll('.bio')];
+    const topo = pos(linhas).y + linhas.offsetHeight + 8;
+    const esquerda = Math.max(...bios.map(b => pos(b).x + b.offsetWidth)) + 24;
+    const base = pos(abertura).y + abertura.offsetHeight - 24;
+    Object.assign(caixa.style, {
+      left: esquerda + 'px', right: 'auto', top: topo + 'px',
+      width: Math.max(hero.clientWidth - esquerda - 8, 0) + 'px', height: Math.max(base - topo, 0) + 'px',
+    });
+  };
+  // câmera longe o bastante para o "o" e as órbitas caberem inteiros em qualquer formato de área
+  const ajustar = () => {
+    posicionar();
+    const { width, height } = caixa.getBoundingClientRect();
+    if (!width || !height) return;
+    render.setSize(width, height, false);
+    cam.aspect = width / height;
+    cam.position.set(0, 0, RAIO / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect));
+    cam.updateProjectionMatrix();
+    desenhar();
+  };
+  new ResizeObserver(ajustar).observe(hero);
+  document.fonts.ready.then(ajustar);
+  ajustar();
+
+  if (quieto) return;                                     // movimento reduzido: fica parado, já desenhado
+
+  // entrada: o "o" cresce com um quique
+  if (window.gsap) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
+
   // o mouse inclina o "o"; a rolagem gira um pouco mais
   const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
   addEventListener('pointermove', e => {
@@ -373,27 +440,10 @@ function montar() {
     mira.y = (e.clientY / innerHeight - .5) * .7;
   }, { passive: true });
 
-  const ajustar = () => {
-    const { width, height } = caixa.getBoundingClientRect();
-    if (!width || !height) return;
-    render.setSize(width, height, false);
-    cam.aspect = width / height;
-    cam.updateProjectionMatrix();
-    desenhar();
-  };
-  const desenhar = () => render.render(cena, cam);
-  new ResizeObserver(ajustar).observe(caixa);
-  ajustar();
-
-  if (quieto) return;                                     // movimento reduzido: fica parado, já desenhado
-
-  // entrada: o "o" cresce com um quique, junto com a abertura do GSAP
-  o.scale.setScalar(.001);
-  if (window.gsap) gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.6, ease: 'elastic.out(1, .55)', delay: .35 });
-  else o.scale.setScalar(1);
-
   let visivel = true, ultimo = performance.now(), t = 0;
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) { ultimo = performance.now(); requestAnimationFrame(quadro); } }).observe(caixa);
+  const retomar = () => { ultimo = performance.now(); requestAnimationFrame(quadro); };
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) retomar(); }).observe(caixa);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && visivel) retomar(); });
   function quadro(agora) {
     if (!visivel || document.hidden) return;
     const dt = Math.min((agora - ultimo) / 1000, .05); ultimo = agora; t += dt;
@@ -409,10 +459,8 @@ function montar() {
     desenhar();
     requestAnimationFrame(quadro);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && visivel) { ultimo = performance.now(); requestAnimationFrame(quadro); } });
-  requestAnimationFrame(quadro);
+  retomar();
 }
-montar();
 </script>
 </body>
 </html>
