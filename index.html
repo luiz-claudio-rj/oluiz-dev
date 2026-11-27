@@ -34,7 +34,6 @@
   --tinta-suave: #4B5372;
   --linha: #D9DEEA;
   --marca: #FFD23F;          /* marca-texto: o único acento da página */
-  --pix: #32BCAD;
   --foco: #2F6BFF;
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --texto: "Instrument Sans", "Avenir Next", system-ui, sans-serif;
@@ -105,30 +104,11 @@ h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: 
 .ferramentas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
 .ferramentas li { padding: 5px 12px; border-radius: 999px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); font-size: .95rem; }
 
-/* apoie */
-.apoie-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-.apoie p { color: var(--tinta-suave); margin: 0 0 16px; max-width: 52ch; }
-.btn { display: inline-flex; align-items: center; gap: 10px; font: 700 1rem/1 var(--texto); text-decoration: none; padding: 14px 20px; border-radius: 10px; border: 0; cursor: pointer; }
-.btn-sponsor { background: var(--tinta); color: var(--papel); }
-.btn-sponsor svg { width: 18px; height: 18px; color: #F06AA6; }
-.btn-pix { background: var(--pix); color: #06302C; }
-.btn-pix:hover { background: #4FCABD; }
-.pix { background: var(--superficie); border-radius: 16px; padding: 26px; box-shadow: inset 0 0 0 1px var(--linha); }
-.pix h3 { margin: 0 0 4px; font: 700 1.25rem/1.25 var(--display); }
-.pix-corpo { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
-.qr { width: 170px; height: 170px; background: #fff; border-radius: 10px; padding: 14px; flex: none; }   /* margem branca > 4 módulos */
-.qr svg { width: 100%; height: 100%; display: block; }
-.pix-lado { display: grid; gap: 14px; justify-items: start; min-width: 0; }
-.pix-lado dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .95rem; }
-.pix-lado dt { color: var(--tinta-suave); }
-.pix-lado dd { margin: 0; font-weight: 600; }
-.pix-lado small { color: var(--tinta-suave); }
 
 footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--tinta-suave); font-size: .95rem; }
 
 @media (max-width: 760px) {
-  .jeito, .apoie-grid { grid-template-columns: 1fr; gap: 32px; }
-  .topo nav a.opcional { display: none; }
+  .jeito { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 480px) {
   .abertura { padding: 28px 0 56px; }
@@ -149,9 +129,8 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <header class="topo">
     <a class="dominio" href="./">oluiz.dev</a>
     <nav aria-label="Principal">
-      <a class="opcional" href="#projetos">Projetos</a>
-      <a class="opcional" href="#jeito">Como trabalho</a>
-      <a href="#apoie">Apoie</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#jeito">Como trabalho</a>
     </nav>
   </header>
 </div>
@@ -176,7 +155,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <section id="projetos" aria-labelledby="t-projetos">
     <div class="wrap">
       <h2 id="t-projetos">Projetos</h2>
-      <p class="intro">Todos no ar. Os meus são de graça; o de karaokê fiz para um amigo.</p>
+      <p class="intro">Todos no ar. O de karaokê fiz para um amigo.</p>
       <ol class="projetos">
         <li class="projeto" id="converter">
           <div class="icone"><img src="img/converter.svg" alt="" width="76" height="76"></div>
@@ -234,87 +213,11 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
     </div>
   </section>
 
-  <section class="apoie" id="apoie" aria-labelledby="t-apoie">
-    <div class="wrap apoie-grid">
-      <div>
-        <h2 id="t-apoie">Apoie</h2>
-        <p>Os apps são de graça e vão continuar assim. Se algum deles te ajudou, dá para agradecer com o valor que quiser. Isso paga domínio, servidor e café.</p>
-        <a class="btn btn-sponsor" href="https://github.com/sponsors/luiz-claudio-rj">
-          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>
-          Apoiar no GitHub Sponsors
-        </a>
-      </div>
-      <div class="pix" id="pix" hidden>
-        <h3>Pix</h3>
-        <p>Aponte a câmera do celular ou copie o código para o app do seu banco.</p>
-        <div class="pix-corpo">
-          <div class="qr" id="pix-qr" role="img" aria-label="QR Code do Pix"></div>
-          <div class="pix-lado">
-            <button class="btn btn-pix" type="button" id="pix-copiar">Copiar código Pix</button>
-            <div>
-              <small>Confira no seu banco antes de pagar:</small>
-              <dl id="pix-dados"></dl>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
   <div class="wrap">Luiz Claudio. Feito à mão e hospedado de graça no GitHub Pages.</div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
-<script>
-/* Pix: "copia e cola" estático do Banco Central (o mesmo do Converter), sem valor fixo. */
-(() => {
-  const PIX = {
-    chave: 'a25659b7-1c09-4fa6-905a-9b8ecd2c68b1', nome: 'Luiz Claudio', cidade: 'Sao Goncalo',
-    confira: { 'Nome': 'Luiz Claudio Lessa Vargas Junior', 'Banco': 'Mercado Pago' },
-  };
-  const caixa = document.getElementById('pix');
-  const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
-  const crc16 = txt => {
-    let crc = 0xFFFF;
-    for (const ch of new TextEncoder().encode(txt)) {
-      crc ^= ch << 8;
-      for (let i = 0; i < 8; i++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-    }
-    return crc.toString(16).toUpperCase().padStart(4, '0');
-  };
-  const limpa = (s, max) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, max);
-  const corpo = campo('00', '01')
-    + campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', PIX.chave))
-    + campo('52', '0000') + campo('53', '986') + campo('58', 'BR')
-    + campo('59', limpa(PIX.nome, 25)) + campo('60', limpa(PIX.cidade, 15))
-    + campo('62', campo('05', '***')) + '6304';
-  const copiaECola = corpo + crc16(corpo);
-
-  const dados = document.getElementById('pix-dados');
-  Object.entries(PIX.confira).forEach(([rotulo, valor]) => {
-    const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = rotulo; dd.textContent = valor;
-    dados.append(dt, dd);
-  });
-  if (window.qrcode) {
-    const qr = qrcode(0, 'M');
-    qr.addData(copiaECola);
-    qr.make();
-    document.getElementById('pix-qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  } else {
-    document.getElementById('pix-qr').hidden = true;
-  }
-  const botao = document.getElementById('pix-copiar');
-  botao.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(copiaECola); botao.textContent = 'Código copiado'; }
-    catch { prompt('Copie o código Pix:', copiaECola); }
-    setTimeout(() => (botao.textContent = 'Copiar código Pix'), 2000);
-  });
-  caixa.dataset.payload = copiaECola;
-  caixa.hidden = false;
-})();
-</script>
 </body>
 </html>
