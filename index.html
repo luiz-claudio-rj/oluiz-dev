@@ -111,12 +111,19 @@ a { color: inherit; }
 .topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font-size: .95rem; }
 .topo .dominio { font: 700 1.05rem/1 var(--display); text-decoration: none; padding-block: 8px; }
 /* o "o" do logo e do título na cor do "o" em 3D; no fundo claro um amarelo mais fechado, senão some */
-.o-marca { color: #E9AD00; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .o-marca { color: var(--marca); } }
-:root[data-theme="dark"] .o-marca { color: var(--marca); }
-/* na entrada o "o" do título sobe na cor do texto e só depois acende (a classe sai no fim da animação) */
-.abertura h1 .o-marca { transition: color .9s ease; }
+:root { --o-cor: #E9AD00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --o-cor: var(--marca); } }
+:root[data-theme="dark"] { --o-cor: var(--marca); }
+.o-marca { color: var(--o-cor); }
+/* na entrada o "o" do título sobe na cor do texto; depois o amarelo atravessa a letra da esquerda para
+   a direita, no mesmo movimento do marca-texto das linhas (o fundo recortado pelo texto faz de máscara) */
+@property --o-preenche { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 .abertura h1.o-espera .o-marca { color: inherit; }
+.abertura h1.o-varre .o-marca {
+  color: transparent;
+  background: linear-gradient(var(--o-cor), var(--o-cor)) 0 0 / var(--o-preenche) 100% no-repeat, linear-gradient(var(--tinta), var(--tinta));
+  -webkit-background-clip: text; background-clip: text;
+}
 .topo nav { display: flex; gap: 20px; }
 .topo nav a { text-decoration: none; color: var(--tinta-suave); padding-block: 8px; }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
@@ -378,12 +385,20 @@ addEventListener('DOMContentLoaded', () => {
         .from(linhas, { y: 24, autoAlpha: 0, duration: .6, stagger: .07 }, '-=.45')
         .from(['.bio', '.contatos'], { y: 14, autoAlpha: 0, duration: .5, stagger: .06 }, '<.1');
       desenharMarca('.apelidos a', { duration: .5, stagger: .09 }).forEach((tw, i) => tl.add(tw, .55 + i * .09));
-      tl.call(() => h1.classList.remove('o-espera'), null, 1.15);   // o "o" acende quando a entrada assenta
+      // o amarelo varre o "o" logo depois que a letra sobe (a máscara das letras já saiu), na curva do marca-texto
+      tl.call(() => h1.classList.replace('o-espera', 'o-varre'), null, .95)
+        .fromTo(h1, { '--o-preenche': '0%' }, { '--o-preenche': '100%', duration: .6, ease: 'power2.inOut',
+          onComplete: () => { h1.classList.remove('o-varre'); h1.style.removeProperty('--o-preenche'); } }, .95);
 
       if (window.ScrollTrigger) {
         desenharMarca('.marca-regra', { duration: 1.1, scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true } });
+        // o marca-texto se desenha sob o título de cada seção quando ela chega na tela
+        document.querySelectorAll('section h2').forEach(h => {
+          h.innerHTML = '<span class="marcado">' + h.innerHTML + '</span>';
+          desenharMarca(h.firstChild, { duration: .9, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
+        });
       }
-    } catch { document.querySelector('.abertura h1').classList.remove('o-espera'); gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
+    } catch { document.querySelector('.abertura h1').classList.remove('o-espera', 'o-varre'); gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
   });
 });
 </script>
@@ -445,10 +460,11 @@ async function montar3D() {
     const pivo = new THREE.Group();
     pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
     const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
-    bola.position.x = [1.95, 2.15, 2.35, 2.05][i];       // cabe no RAIO mesmo com a bolinha em destaque
+    const raio = [1.95, 2.15, 2.35, 2.05][i];            // cabe no RAIO mesmo com a bolinha em destaque
+    bola.position.x = raio;
     pivo.add(bola);
     grupo.add(pivo);
-    return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1, turbo: 0 };
+    return { pivo, bola, raio, vel: .32 + i * .11, escala: 1, alvo: 1, turbo: 0, nasce: 1, abre: 1 };
   });
   document.querySelectorAll('[data-orbita]').forEach(a => {
     const orb = orbitas[+a.dataset.orbita];
@@ -520,8 +536,17 @@ async function montar3D() {
   // movimento reduzido: o "o" gira bem devagar, sem o quique da entrada nem o do toque
   const ritmo = quieto ? .2 : 1;
 
-  // entrada: o "o" cresce com um quique
-  if (window.gsap && !quieto) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
+  // entrada: o "o" se desenha como um traço de caneta (como o marca-texto das linhas)
+  // e as bolinhas saem de dentro dele para as órbitas
+  if (window.gsap && !quieto) {
+    const geoInteira = o.geometry, arco = { v: .001 };
+    const tl = gsap.timeline({ delay: .2 });
+    tl.to(arco, { v: Math.PI * 2, duration: 1.2, ease: 'power2.inOut',
+      onUpdate: () => { if (o.geometry !== geoInteira) o.geometry.dispose(); o.geometry = new THREE.TorusGeometry(1.3, .5, 48, 120, arco.v); },
+      onComplete: () => { o.geometry.dispose(); o.geometry = geoInteira; } });
+    tl.fromTo(orbitas, { abre: 0 }, { abre: 1, duration: .9, stagger: .08, ease: 'power3.out' }, '-=.35');
+    tl.fromTo(orbitas, { nasce: 0 }, { nasce: 1, duration: .3, stagger: .08, ease: 'power1.out' }, '<');
+  }
 
   // o mouse inclina o "o"; a rolagem gira um pouco mais
   const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
@@ -547,12 +572,16 @@ async function montar3D() {
     atual.y += (mira.y - atual.y) * .05;
     o.rotation.x = t * .25 + atual.y;
     if (!arraste) { giro += velGiro; velGiro *= .94; }    // solto, o giro continua e vai parando
-    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro;
+    // ao descer a página, o "o" vira meia volta e as bolinhas se soltam das órbitas (não com movimento reduzido)
+    const saida = quieto ? 0 : Math.min(scrollY / Math.max(hero.offsetHeight, 1), 1);
+    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro + saida * Math.PI;
+    grupo.position.x = -saida * .6;
     for (const orb of orbitas) {
       orb.pivo.rotation.z += orb.vel * (1 + orb.turbo) * dt;
       orb.turbo *= .96;
       orb.escala += (orb.alvo - orb.escala) * .12;
-      orb.bola.scale.setScalar(orb.escala);
+      orb.bola.scale.setScalar(orb.escala * Math.max(orb.nasce, .001));
+      orb.bola.position.x = orb.raio * orb.abre * (1 + saida * 1.4);
     }
     desenhar();
     requestAnimationFrame(quadro);
