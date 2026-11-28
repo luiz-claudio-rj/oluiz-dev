@@ -110,6 +110,10 @@ a { color: inherit; }
 /* topo */
 .topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font-size: .95rem; }
 .topo .dominio { font: 700 1.05rem/1 var(--display); text-decoration: none; padding-block: 8px; }
+/* o "o" do logo na cor do "o" em 3D; no fundo claro um amarelo mais fechado, senão some */
+.o-marca { color: #E9AD00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .o-marca { color: var(--marca); } }
+:root[data-theme="dark"] .o-marca { color: var(--marca); }
 .topo nav { display: flex; gap: 20px; }
 .topo nav a { text-decoration: none; color: var(--tinta-suave); padding-block: 8px; }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
@@ -208,7 +212,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 
 <div class="wrap">
   <header class="topo">
-    <a class="dominio" href="./">oluiz.dev</a>
+    <a class="dominio" href="./"><span class="o-marca">o</span>luiz.dev</a>
     <nav aria-label="Principal">
       <a href="#projetos">Projetos</a>
       <a href="#agentes">Agentes</a>
