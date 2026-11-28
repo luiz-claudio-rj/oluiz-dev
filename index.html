@@ -468,24 +468,12 @@ async function montar3D() {
   document.fonts.ready.then(ajustar);
   ajustar();
 
-  if (quieto) return;                                     // movimento reduzido: fica parado, já desenhado
-
-  // entrada: o "o" cresce com um quique
-  if (window.gsap) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
-
-  // o mouse inclina o "o"; a rolagem gira um pouco mais
-  const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;                // no celular o dedo gira o "o" (abaixo)
-    mira.x = (e.clientX / innerWidth - .5) * .9;
-    mira.y = (e.clientY / innerHeight - .5) * .7;
-  }, { passive: true });
-
   // arrastar para os lados gira o "o" (com o dedo ou o mouse); um toque faz ele quicar e acelera as órbitas.
   // pan-y deixa a rolagem vertical da página com o navegador, então tocar no 3D não prende a página.
+  // Com "reduzir movimento" ligado o arraste continua (é o próprio dedo movendo o "o"), sem embalo nem quique.
   const tela = render.domElement;
   Object.assign(tela.style, { pointerEvents: 'auto', touchAction: 'pan-y', cursor: 'grab' });
-  let giro = 0, velGiro = 0, arraste = null;
+  let giro = 0, velGiro = 0, arraste = null, aoTocar = null;
   const soltar = () => { arraste = null; tela.style.cursor = 'grab'; };
   tela.addEventListener('pointerdown', e => {
     arraste = { x: e.clientX, andou: 0 };
@@ -498,15 +486,31 @@ async function montar3D() {
     const dx = e.clientX - arraste.x;
     arraste.x = e.clientX; arraste.andou += Math.abs(dx);
     giro += dx * .02; velGiro = dx * .02;
+    if (quieto) { o.rotation.y = giro; desenhar(); }      // sem o laço de animação, desenha a cada passo do dedo
   });
   tela.addEventListener('pointerup', () => {
-    if (arraste && arraste.andou < 6) {                   // foi um toque, não um arraste
-      if (window.gsap) gsap.fromTo(o.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: true });
-      for (const orb of orbitas) orb.turbo = 7;
-    }
+    if (arraste && arraste.andou < 6 && aoTocar) aoTocar(); // foi um toque, não um arraste
     soltar();
   });
   tela.addEventListener('pointercancel', soltar);
+
+  if (quieto) return;                                     // movimento reduzido: parado até o dedo mexer
+
+  // entrada: o "o" cresce com um quique
+  if (window.gsap) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
+
+  // o mouse inclina o "o"; a rolagem gira um pouco mais
+  const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;                // no celular quem gira o "o" é o dedo (acima)
+    mira.x = (e.clientX / innerWidth - .5) * .9;
+    mira.y = (e.clientY / innerHeight - .5) * .7;
+  }, { passive: true });
+
+  aoTocar = () => {
+    if (window.gsap) gsap.fromTo(o.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: true });
+    for (const orb of orbitas) orb.turbo = 7;
+  };
 
   let visivel = true, ultimo = performance.now(), t = 0;
   const retomar = () => { ultimo = performance.now(); requestAnimationFrame(quadro); };
