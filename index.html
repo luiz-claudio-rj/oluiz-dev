@@ -135,7 +135,13 @@ main { overflow-x: clip; }
 .hero3d { position: relative; }
 /* z-index: a .abertura vem depois e também é posicionada; sem ele ela cobre o 3D e fica com o toque */
 .cena3d { position: absolute; top: 0; right: 0; width: 0; height: 0; pointer-events: none; z-index: 1; }
-.cena3d canvas { width: 100% !important; height: 100% !important; display: block; }
+/* o 3D é desenhado numa camada fixa da tela e "viaja": no topo ocupa a .cena3d; ao rolar até os projetos
+   vai para a .ancora3d, uma coluna que fica parada à direita da lista enquanto ela passa */
+.palco3d { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.palco3d canvas { width: 100%; height: 100%; display: block; }
+#projetos .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 56px; }
+#projetos .wrap > * { grid-column: 1; }
+#projetos .ancora3d { grid-column: 2; grid-row: 1 / span 4; align-self: start; position: sticky; top: calc(50vh - 150px); height: 300px; }
 .abertura { position: relative; }
 .anim .abertura h1, .anim .apelidos li, .anim .bio, .anim .contatos { visibility: hidden; }
 
@@ -197,6 +203,9 @@ h2 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--display); letter-spacing: 
 footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--tinta-suave); font-size: .95rem; }
 
 @media (max-width: 860px) {
+  /* sem coluna livre nos projetos: o 3D para ao lado do título "Projetos" */
+  #projetos .wrap { display: block; position: relative; }
+  #projetos .ancora3d { position: absolute; right: 0; top: -34px; width: 112px; height: 112px; }
   /* sem espaço livre ao lado da bio: o 3D ganha uma faixa própria acima do nome */
   .cena3d { top: 0; right: 0; width: 62vw; height: 132px; }
   .abertura { padding-top: 136px; }
@@ -253,6 +262,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 
   <section id="projetos" aria-labelledby="t-projetos">
     <div class="wrap">
+      <div class="ancora3d" id="ancora3d" aria-hidden="true"></div>
       <h2 id="t-projetos">Projetos</h2>
       <p class="intro">Todos no ar.</p>
       <ol class="projetos">
@@ -423,20 +433,27 @@ addEventListener('DOMContentLoaded', () => setTimeout(montar3D, 0));
 
 async function montar3D() {
   const caixa = document.getElementById('cena3d');
+  const ancora = document.getElementById('ancora3d');
+  const secao = document.getElementById('projetos');
   if (!caixa) return;
+  const desistir = () => { caixa.remove(); ancora?.remove(); };
   let THREE, RoomEnvironment;
   try {
     THREE = await import('three');
     ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
-  } catch { caixa.remove(); return; }                     // sem o three.js a página segue sem o 3D
+  } catch { desistir(); return; }                         // sem o three.js a página segue sem o 3D
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let render;
   try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
-  catch { caixa.remove(); return; }                       // sem WebGL também
+  catch { desistir(); return; }                           // sem WebGL também
   render.setPixelRatio(Math.min(devicePixelRatio, 2));
   render.toneMapping = THREE.NeutralToneMapping;          // mantém o amarelo saturado
-  caixa.appendChild(render.domElement);
+  const palco = document.createElement('div');
+  palco.className = 'palco3d';
+  palco.setAttribute('aria-hidden', 'true');
+  palco.appendChild(render.domElement);
+  document.body.appendChild(palco);
 
   const cena = new THREE.Scene();
   cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), .04).texture;
@@ -472,11 +489,16 @@ async function montar3D() {
     a.addEventListener('pointerenter', liga); a.addEventListener('pointerleave', desliga);
     a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
   });
+  // na lista de projetos, o projeto que passa pelo meio da tela acende a bolinha dele
+  const orbitaDe = { converter: 0, 'auto-ajuste': 1, videoke: 2, organizador: 3 };
+  let emFoco = null;
+  const focoObs = new IntersectionObserver(es => es.forEach(e => {
+    const orb = orbitas[orbitaDe[e.target.id]];
+    if (e.isIntersecting) emFoco = orb; else if (emFoco === orb) emFoco = null;
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.projeto').forEach(p => focoObs.observe(p));
 
-  const desenhar = () => render.render(cena, cam);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { matBola.color.set(corTinta()); desenhar(); });
-
-  // No computador, a área do 3D vai para o espaço livre à direita da bio, abaixo das três linhas,
+  // No computador, a área do 3D no topo vai para o espaço livre à direita da bio, abaixo das linhas,
   // para nunca ficar por baixo do texto. No celular quem posiciona é o CSS (faixa acima do nome).
   const hero = caixa.parentElement;
   const abertura = hero.querySelector('.abertura');
@@ -492,48 +514,59 @@ async function montar3D() {
       width: Math.max(hero.clientWidth - esquerda - 8, 0) + 'px', height: Math.max(base - topo, 0) + 'px',
     });
   };
-  // câmera longe o bastante para o "o" e as órbitas caberem inteiros em qualquer formato de área
-  const ajustar = () => {
-    posicionar();
-    const { width, height } = caixa.getBoundingClientRect();
-    if (!width || !height) return;
-    render.setSize(width, height, false);
-    cam.aspect = width / height;
-    cam.position.set(0, 0, RAIO / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect));
-    cam.updateProjectionMatrix();
-    desenhar();
-  };
+  const ajustar = () => { posicionar(); render.setSize(palco.clientWidth, palco.clientHeight, false); };
   new ResizeObserver(ajustar).observe(hero);
+  addEventListener('resize', ajustar);
   document.fonts.ready.then(ajustar);
   ajustar();
+
+  // desenha a cena só dentro do retângulo onde o "o" está agora, com a câmera longe o bastante
+  // para ele e as órbitas caberem inteiros em qualquer formato de área
+  let limpo = false;
+  const desenhar = r => {
+    if (!r.width || !r.height || r.top > palco.clientHeight || r.top + r.height < 0) {
+      if (!limpo) { render.clear(); limpo = true; }
+      return;
+    }
+    limpo = false;
+    render.setViewport(r.left, palco.clientHeight - r.top - r.height, r.width, r.height);
+    cam.aspect = r.width / r.height;
+    cam.position.set(0, 0, RAIO / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect));
+    cam.updateProjectionMatrix();
+    render.render(cena, cam);
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => matBola.color.set(corTinta()));
 
   // arrastar para os lados gira o "o" (com o dedo ou o mouse); um toque faz ele quicar e acelera as órbitas.
   // pan-y deixa a rolagem vertical da página com o navegador, então tocar no 3D não prende a página.
   // Com "reduzir movimento" ligado o arraste continua (é o próprio dedo movendo o "o"), sem embalo nem quique.
-  const tela = render.domElement;
-  Object.assign(tela.style, { pointerEvents: 'auto', touchAction: 'pan-y', cursor: 'grab' });
   let giro = 0, velGiro = 0, arraste = null, aoTocar = null;
-  const soltar = () => { arraste = null; tela.style.cursor = 'grab'; };
-  tela.addEventListener('pointerdown', e => {
-    arraste = { x: e.clientX, andou: 0 };
-    velGiro = 0;
-    tela.style.cursor = 'grabbing';
-    try { tela.setPointerCapture(e.pointerId); } catch {}
-  });
-  tela.addEventListener('pointermove', e => {
-    if (!arraste) return;
-    const dx = e.clientX - arraste.x;
-    arraste.x = e.clientX; arraste.andou += Math.abs(dx);
-    giro += dx * .02; velGiro = dx * .02;
-  });
-  tela.addEventListener('pointerup', () => {
-    if (quieto) velGiro = 0;                              // sem embalo depois de soltar
-    if (arraste && arraste.andou < 6 && aoTocar) aoTocar(); // foi um toque, não um arraste
-    soltar();
-  });
-  tela.addEventListener('pointercancel', soltar);
+  const pegavel = el => {
+    Object.assign(el.style, { pointerEvents: 'auto', touchAction: 'pan-y', cursor: 'grab' });
+    const soltar = () => { arraste = null; el.style.cursor = 'grab'; };
+    el.addEventListener('pointerdown', e => {
+      arraste = { x: e.clientX, andou: 0 };
+      velGiro = 0;
+      el.style.cursor = 'grabbing';
+      try { el.setPointerCapture(e.pointerId); } catch {}
+    });
+    el.addEventListener('pointermove', e => {
+      if (!arraste) return;
+      const dx = e.clientX - arraste.x;
+      arraste.x = e.clientX; arraste.andou += Math.abs(dx);
+      giro += dx * .02; velGiro = dx * .02;
+    });
+    el.addEventListener('pointerup', () => {
+      if (quieto) velGiro = 0;                            // sem embalo depois de soltar
+      if (arraste && arraste.andou < 6 && aoTocar) aoTocar(); // foi um toque, não um arraste
+      soltar();
+    });
+    el.addEventListener('pointercancel', soltar);
+  };
+  pegavel(caixa);
+  if (ancora && !quieto) pegavel(ancora);
 
-  // movimento reduzido: o "o" gira bem devagar, sem o quique da entrada nem o do toque
+  // movimento reduzido: o "o" gira bem devagar, sem o quique da entrada nem o do toque, e não viaja na rolagem
   const ritmo = quieto ? .2 : 1;
 
   // entrada: o "o" se desenha como um traço de caneta (como o marca-texto das linhas)
@@ -561,29 +594,44 @@ async function montar3D() {
     for (const orb of orbitas) orb.turbo = 7;
   };
 
-  let visivel = true, ultimo = performance.now(), t = 0;
-  const retomar = () => { ultimo = performance.now(); requestAnimationFrame(quadro); };
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) retomar(); }).observe(caixa);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && visivel) retomar(); });
+  // viagem: quando a seção de projetos sobe de 90% para 30% da altura da tela, o "o" sai do topo
+  // e vai para a coluna dos projetos, dando uma volta e se inclinando no caminho
+  const suave = x => x * x * (3 - 2 * x);
+  const viagem = () => {
+    if (quieto || !ancora || !secao) return 0;
+    const topo = secao.getBoundingClientRect().top, h = palco.clientHeight;
+    return suave(Math.min(Math.max((h * .9 - topo) / (h * .6), 0), 1));
+  };
+  const misturar = (a, b, k) => ({ left: a.left + (b.left - a.left) * k, top: a.top + (b.top - a.top) * k,
+    width: a.width + (b.width - a.width) * k, height: a.height + (b.height - a.height) * k });
+
+  // o laço só roda enquanto o topo ou a seção de projetos estão na tela
+  const naTela = new Set();
+  let rodando = false, ultimo = performance.now(), t = 0;
+  const retomar = () => { if (rodando || document.hidden || !naTela.size) return; rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); };
+  const telaObs = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? naTela.add(e.target) : naTela.delete(e.target)); retomar(); });
+  telaObs.observe(hero); if (secao) telaObs.observe(secao);
+  document.addEventListener('visibilitychange', retomar);
   function quadro(agora) {
-    if (!visivel || document.hidden) return;
+    if (document.hidden || !naTela.size) { rodando = false; render.clear(); limpo = true; return; }
     const dt = Math.min((agora - ultimo) / 1000, .05) * ritmo; ultimo = agora; t += dt;
     atual.x += (mira.x - atual.x) * .05;
     atual.y += (mira.y - atual.y) * .05;
-    o.rotation.x = t * .25 + atual.y;
     if (!arraste) { giro += velGiro; velGiro *= .94; }    // solto, o giro continua e vai parando
-    // ao descer a página, o "o" vira meia volta e as bolinhas se soltam das órbitas (não com movimento reduzido)
-    const saida = quieto ? 0 : Math.min(scrollY / Math.max(hero.offsetHeight, 1), 1);
-    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro + saida * Math.PI;
-    grupo.position.x = -saida * .6;
+    const k = viagem();
+    o.rotation.x = t * .25 + atual.y;
+    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro + k * Math.PI * 2;
+    grupo.rotation.z = Math.sin(k * Math.PI) * .45;       // inclina no meio do caminho, como uma curva
     for (const orb of orbitas) {
       orb.pivo.rotation.z += orb.vel * (1 + orb.turbo) * dt;
       orb.turbo *= .96;
-      orb.escala += (orb.alvo - orb.escala) * .12;
+      const alvo = k > .5 && emFoco === orb ? 2.1 : orb.alvo;
+      orb.escala += (alvo - orb.escala) * .12;
       orb.bola.scale.setScalar(orb.escala * Math.max(orb.nasce, .001));
-      orb.bola.position.x = orb.raio * orb.abre * (1 + saida * 1.4);
+      orb.bola.position.x = orb.raio * orb.abre;
     }
-    desenhar();
+    const a = caixa.getBoundingClientRect();
+    desenhar(k > 0 ? misturar(a, ancora.getBoundingClientRect(), k) : a);
     requestAnimationFrame(quadro);
   }
   retomar();
