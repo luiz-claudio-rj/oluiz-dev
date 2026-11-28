@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luiz Claudio, engenheiro full stack (Node.js, React, React Native)</title>
-<meta name="description" content="Luiz Claudio, engenheiro full stack no Rio de Janeiro: Node.js, React e React Native, agentes de código com Claude Code e projetos como o Converter para Mac.">
+<meta name="description" content="Luiz Claudio, engenheiro full stack no Rio de Janeiro: Node.js, React e React Native, agentes de código com Claude Code e projetos como o Converter e o Organizador para Mac.">
 <meta name="author" content="Luiz Claudio">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://oluiz.dev/">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://oluiz.dev/">
 <meta property="og:title" content="Luiz Claudio, engenheiro full stack">
-<meta property="og:description" content="Do Converter para Mac, do projetor que se ajusta sozinho e do videokê do outro Luiz. Node.js, React, React Native e agentes de código.">
+<meta property="og:description" content="Do Converter e do Organizador para Mac, do projetor que se ajusta sozinho e do videokê do outro Luiz. Node.js, React, React Native e agentes de código.">
 <meta property="og:image" content="https://oluiz.dev/og.png">
 <meta property="og:image:secure_url" content="https://oluiz.dev/og.png">
 <meta property="og:image:type" content="image/png">
@@ -28,7 +28,7 @@
 <meta property="profile:last_name" content="Claudio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Luiz Claudio, engenheiro full stack">
-<meta name="twitter:description" content="Do Converter para Mac, do projetor que se ajusta sozinho e do videokê do outro Luiz.">
+<meta name="twitter:description" content="Do Converter e do Organizador para Mac, do projetor que se ajusta sozinho e do videokê do outro Luiz.">
 <meta name="twitter:image" content="https://oluiz.dev/og.png">
 <meta name="twitter:image:alt" content="o Luiz: do Converter para Mac, do projetor que se ajusta sozinho e do videokê do outro Luiz.">
 
@@ -54,7 +54,7 @@
   "name": "Luiz Claudio, engenheiro full stack",
   "inLanguage": "pt-BR",
   "dateCreated": "2026-11-27T12:00:00-03:00",
-  "dateModified": "2026-11-28T09:00:00-03:00",
+  "dateModified": "2026-11-28T16:00:00-03:00",
   "mainEntity": {
     "@type": "Person",
     "@id": "https://oluiz.dev/#luiz",
@@ -69,6 +69,7 @@
   },
   "hasPart": [
     { "@type": "SoftwareApplication", "name": "Converter para Mac", "operatingSystem": "macOS", "applicationCategory": "MultimediaApplication", "url": "https://luiz-claudio-rj.github.io/finder-converter/", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }, "author": { "@id": "https://oluiz.dev/#luiz" } },
+    { "@type": "SoftwareApplication", "name": "Organizador para Mac", "operatingSystem": "macOS", "applicationCategory": "UtilitiesApplication", "url": "https://luiz-claudio-rj.github.io/finder-organizer/", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }, "author": { "@id": "https://oluiz.dev/#luiz" } },
     { "@type": "SoftwareApplication", "name": "Auto Ajuste", "operatingSystem": "Android", "applicationCategory": "UtilitiesApplication", "url": "https://luiz-claudio-rj.github.io/auto-ajuste-projetor/", "author": { "@id": "https://oluiz.dev/#luiz" } },
     { "@type": "SoftwareApplication", "name": "Videokê do Luiz", "operatingSystem": "Android", "applicationCategory": "EntertainmentApplication", "url": "https://play.google.com/store/apps/details?id=com.luiz.videokedoluiz", "author": { "@id": "https://oluiz.dev/#luiz" } }
   ]
@@ -222,7 +223,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="wrap abertura">
     <h1>o Luiz</h1>
     <ul class="apelidos" aria-label="Projetos">
-      <li><a class="marcado" href="#converter" data-orbita="0">do Converter para Mac,</a></li>
+      <li><a class="marcado" href="#converter" data-orbita="0">do Converter</a> <span class="resto">e do</span> <a class="marcado" href="#organizador" data-orbita="3">Organizador para Mac,</a></li>
       <li><a class="marcado" href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
       <li><span class="resto">e do </span><a class="marcado" href="#videoke" data-orbita="2">videokê do outro Luiz.</a></li>
     </ul>
@@ -250,6 +251,18 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
             <div class="links">
               <a href="https://luiz-claudio-rj.github.io/finder-converter/">Ver o Converter</a>
               <a href="https://github.com/luiz-claudio-rj/finder-converter">Código no GitHub</a>
+            </div>
+          </div>
+        </li>
+        <li class="projeto" id="organizador">
+          <div class="icone"><img src="img/organizador.svg" alt="" width="76" height="76"></div>
+          <div>
+            <h3>Organizador para Mac</h3>
+            <p>Organiza arquivos em pastas por assunto com o botão direito no Finder: boletos por mês de vencimento, notas fiscais, comprovantes, prints e fotos do WhatsApp. Mostra a proposta antes de mover qualquer coisa e deixa desfazer depois.</p>
+            <p class="onde">macOS, código aberto</p>
+            <div class="links">
+              <a href="https://luiz-claudio-rj.github.io/finder-organizer/">Ver o Organizador</a>
+              <a href="https://github.com/luiz-claudio-rj/finder-organizer">Código no GitHub</a>
             </div>
           </div>
         </li>
@@ -378,7 +391,7 @@ addEventListener('DOMContentLoaded', () => {
 }
 </script>
 <script>
-/* O "o" de oluiz.dev em 3D, com os três projetos orbitando.
+/* O "o" de oluiz.dev em 3D, com os projetos orbitando.
    O three.js (~140 KB comprimido) só é baixado depois que a página abre, para não
    atrasar o texto. Passar o mouse numa linha da abertura aumenta o projeto correspondente;
    no celular, o dedo gira o "o" e um toque faz ele quicar. */
@@ -419,11 +432,11 @@ async function montar3D() {
 
   const corTinta = () => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() || '#141B34';
   const matBola = new THREE.MeshPhysicalMaterial({ color: corTinta(), roughness: .3, clearcoat: .6 });
-  const orbitas = [0, 1, 2].map(i => {
+  const orbitas = [0, 1, 2, 3].map(i => {
     const pivo = new THREE.Group();
     pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
     const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
-    bola.position.x = 1.95 + i * .2;
+    bola.position.x = [1.95, 2.15, 2.35, 2.05][i];       // cabe no RAIO mesmo com a bolinha em destaque
     pivo.add(bola);
     grupo.add(pivo);
     return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1, turbo: 0 };
