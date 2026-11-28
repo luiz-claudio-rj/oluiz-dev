@@ -487,18 +487,19 @@ async function montar3D() {
     const dx = e.clientX - arraste.x;
     arraste.x = e.clientX; arraste.andou += Math.abs(dx);
     giro += dx * .02; velGiro = dx * .02;
-    if (quieto) { o.rotation.y = giro; desenhar(); }      // sem o laço de animação, desenha a cada passo do dedo
   });
   tela.addEventListener('pointerup', () => {
+    if (quieto) velGiro = 0;                              // sem embalo depois de soltar
     if (arraste && arraste.andou < 6 && aoTocar) aoTocar(); // foi um toque, não um arraste
     soltar();
   });
   tela.addEventListener('pointercancel', soltar);
 
-  if (quieto) return;                                     // movimento reduzido: parado até o dedo mexer
+  // movimento reduzido: o "o" gira bem devagar, sem o quique da entrada nem o do toque
+  const ritmo = quieto ? .2 : 1;
 
   // entrada: o "o" cresce com um quique
-  if (window.gsap) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
+  if (window.gsap && !quieto) { o.scale.setScalar(.001); gsap.to(o.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'elastic.out(1, .55)', delay: .2 }); }
 
   // o mouse inclina o "o"; a rolagem gira um pouco mais
   const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
@@ -508,7 +509,7 @@ async function montar3D() {
     mira.y = (e.clientY / innerHeight - .5) * .7;
   }, { passive: true });
 
-  aoTocar = () => {
+  if (!quieto) aoTocar = () => {
     if (window.gsap) gsap.fromTo(o.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: true });
     for (const orb of orbitas) orb.turbo = 7;
   };
@@ -519,7 +520,7 @@ async function montar3D() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visivel) retomar(); });
   function quadro(agora) {
     if (!visivel || document.hidden) return;
-    const dt = Math.min((agora - ultimo) / 1000, .05); ultimo = agora; t += dt;
+    const dt = Math.min((agora - ultimo) / 1000, .05) * ritmo; ultimo = agora; t += dt;
     atual.x += (mira.x - atual.x) * .05;
     atual.y += (mira.y - atual.y) * .05;
     o.rotation.x = t * .25 + atual.y;
