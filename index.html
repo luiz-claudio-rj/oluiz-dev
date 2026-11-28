@@ -379,7 +379,8 @@ addEventListener('DOMContentLoaded', () => {
 <script>
 /* O "o" de oluiz.dev em 3D, com os três projetos orbitando.
    O three.js (~140 KB comprimido) só é baixado depois que a página abre, para não
-   atrasar o texto. Passar o mouse numa linha da abertura aumenta o projeto correspondente. */
+   atrasar o texto. Passar o mouse numa linha da abertura aumenta o projeto correspondente;
+   no celular, o dedo gira o "o" e um toque faz ele quicar. */
 addEventListener('DOMContentLoaded', () => setTimeout(montar3D, 0));
 
 async function montar3D() {
@@ -424,7 +425,7 @@ async function montar3D() {
     bola.position.x = 1.95 + i * .2;
     pivo.add(bola);
     grupo.add(pivo);
-    return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1 };
+    return { pivo, bola, vel: .32 + i * .11, escala: 1, alvo: 1, turbo: 0 };
   });
   document.querySelectorAll('[data-orbita]').forEach(a => {
     const orb = orbitas[+a.dataset.orbita];
@@ -475,9 +476,37 @@ async function montar3D() {
   // o mouse inclina o "o"; a rolagem gira um pouco mais
   const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
   addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;                // no celular o dedo gira o "o" (abaixo)
     mira.x = (e.clientX / innerWidth - .5) * .9;
     mira.y = (e.clientY / innerHeight - .5) * .7;
   }, { passive: true });
+
+  // arrastar para os lados gira o "o" (com o dedo ou o mouse); um toque faz ele quicar e acelera as órbitas.
+  // pan-y deixa a rolagem vertical da página com o navegador, então tocar no 3D não prende a página.
+  const tela = render.domElement;
+  Object.assign(tela.style, { pointerEvents: 'auto', touchAction: 'pan-y', cursor: 'grab' });
+  let giro = 0, velGiro = 0, arraste = null;
+  const soltar = () => { arraste = null; tela.style.cursor = 'grab'; };
+  tela.addEventListener('pointerdown', e => {
+    arraste = { x: e.clientX, andou: 0 };
+    velGiro = 0;
+    tela.style.cursor = 'grabbing';
+    try { tela.setPointerCapture(e.pointerId); } catch {}
+  });
+  tela.addEventListener('pointermove', e => {
+    if (!arraste) return;
+    const dx = e.clientX - arraste.x;
+    arraste.x = e.clientX; arraste.andou += Math.abs(dx);
+    giro += dx * .02; velGiro = dx * .02;
+  });
+  tela.addEventListener('pointerup', () => {
+    if (arraste && arraste.andou < 6) {                   // foi um toque, não um arraste
+      if (window.gsap) gsap.fromTo(o.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: true });
+      for (const orb of orbitas) orb.turbo = 7;
+    }
+    soltar();
+  });
+  tela.addEventListener('pointercancel', soltar);
 
   let visivel = true, ultimo = performance.now(), t = 0;
   const retomar = () => { ultimo = performance.now(); requestAnimationFrame(quadro); };
@@ -489,9 +518,11 @@ async function montar3D() {
     atual.x += (mira.x - atual.x) * .05;
     atual.y += (mira.y - atual.y) * .05;
     o.rotation.x = t * .25 + atual.y;
-    o.rotation.y = t * .35 + atual.x + scrollY * .0025;
+    if (!arraste) { giro += velGiro; velGiro *= .94; }    // solto, o giro continua e vai parando
+    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro;
     for (const orb of orbitas) {
-      orb.pivo.rotation.z += orb.vel * dt;
+      orb.pivo.rotation.z += orb.vel * (1 + orb.turbo) * dt;
+      orb.turbo *= .96;
       orb.escala += (orb.alvo - orb.escala) * .12;
       orb.bola.scale.setScalar(orb.escala);
     }
