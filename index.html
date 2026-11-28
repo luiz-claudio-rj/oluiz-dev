@@ -110,10 +110,13 @@ a { color: inherit; }
 /* topo */
 .topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font-size: .95rem; }
 .topo .dominio { font: 700 1.05rem/1 var(--display); text-decoration: none; padding-block: 8px; }
-/* o "o" do logo na cor do "o" em 3D; no fundo claro um amarelo mais fechado, senão some */
+/* o "o" do logo e do título na cor do "o" em 3D; no fundo claro um amarelo mais fechado, senão some */
 .o-marca { color: #E9AD00; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .o-marca { color: var(--marca); } }
 :root[data-theme="dark"] .o-marca { color: var(--marca); }
+/* na entrada o "o" do título sobe na cor do texto e só depois acende (a classe sai no fim da animação) */
+.abertura h1 .o-marca { transition: color .9s ease; }
+.abertura h1.o-espera .o-marca { color: inherit; }
 .topo nav { display: flex; gap: 20px; }
 .topo nav a { text-decoration: none; color: var(--tinta-suave); padding-block: 8px; }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
@@ -225,7 +228,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="hero3d">
   <div class="cena3d" id="cena3d" aria-hidden="true"></div>
   <div class="wrap abertura">
-    <h1>o Luiz</h1>
+    <h1><span class="o-marca">o</span> Luiz</h1>
     <ul class="apelidos" aria-label="Projetos">
       <li><a class="marcado" href="#converter" data-orbita="0">do Converter</a> <span class="resto">e do</span> <a class="marcado" href="#organizador" data-orbita="3">Organizador para Mac,</a></li>
       <li><a class="marcado" href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
@@ -364,6 +367,7 @@ addEventListener('DOMContentLoaded', () => {
     try {
       raiz.dataset.abriu = '1';
       const h1 = document.querySelector('.abertura h1');
+      h1.classList.add('o-espera');
       const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
       const linhas = gsap.utils.toArray('.apelidos li');
       gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
@@ -374,11 +378,12 @@ addEventListener('DOMContentLoaded', () => {
         .from(linhas, { y: 24, autoAlpha: 0, duration: .6, stagger: .07 }, '-=.45')
         .from(['.bio', '.contatos'], { y: 14, autoAlpha: 0, duration: .5, stagger: .06 }, '<.1');
       desenharMarca('.apelidos a', { duration: .5, stagger: .09 }).forEach((tw, i) => tl.add(tw, .55 + i * .09));
+      tl.call(() => h1.classList.remove('o-espera'), null, 1.15);   // o "o" acende quando a entrada assenta
 
       if (window.ScrollTrigger) {
         desenharMarca('.marca-regra', { duration: 1.1, scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true } });
       }
-    } catch { gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
+    } catch { document.querySelector('.abertura h1').classList.remove('o-espera'); gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
   });
 });
 </script>
