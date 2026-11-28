@@ -17,14 +17,14 @@
   .rodape { position: absolute; left: 80px; right: 80px; bottom: 58px; display: flex; justify-content: space-between; align-items: baseline; font-size: 27px; color: #A9B2D0; }
   .rodape b { color: #EEF1FA; font-weight: 600; }
   .dominio { font: 700 30px/1 "Bricolage Grotesque", sans-serif; color: #FFD23F; letter-spacing: -.01em; }
-  #o3d { position: absolute; right: 30px; top: 40px; width: 420px; height: 420px; }
+  #o3d { position: absolute; right: 4px; top: 60px; width: 360px; height: 360px; }
 </style>
 </head>
 <body>
 <div class="card">
   <h1>o Luiz</h1>
   <ul>
-    <li><span>do Converter para Mac,</span></li>
+    <li><span>do Converter</span><span class="resto"> e do </span><span>Organizador para Mac,</span></li>
     <li><span>do projetor que se ajusta sozinho</span></li>
     <li><span class="resto">e do </span><span>videokê do outro Luiz.</span></li>
   </ul>
@@ -42,7 +42,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const caixa = document.getElementById('o3d');
 const render = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 render.setPixelRatio(2);
-render.setSize(420, 420);
+render.setSize(360, 360);
 render.toneMapping = THREE.NeutralToneMapping;
 caixa.appendChild(render.domElement);
 const cena = new THREE.Scene();
@@ -58,11 +58,11 @@ const o = new THREE.Mesh(new THREE.TorusGeometry(1.3, .5, 72, 220),
 o.rotation.set(.55, .7, 0);
 grupo.add(o);
 const matBola = new THREE.MeshPhysicalMaterial({ color: '#EEF1FA', roughness: .3, clearcoat: .6 });
-[0, 1, 2].forEach(i => {
+[0, 1, 2, 3].forEach(i => {
   const pivo = new THREE.Group();
   pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8 + 1.5 + i * 1.9);
   const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
-  bola.position.x = 1.95 + i * .2;
+  bola.position.x = [1.95, 2.15, 2.35, 2.05][i];
   pivo.add(bola);
   grupo.add(pivo);
 });
