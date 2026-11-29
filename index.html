@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<!--email_off-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luiz Claudio, engenheiro full stack (Node.js, React, React Native)</title>
@@ -43,9 +44,7 @@
     setTimeout(() => { if (!raiz.dataset.abriu) raiz.classList.remove('anim'); }, 3000);
   }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -76,6 +75,9 @@
 }
 </script>
 <style>
+/* fontes servidas pelo próprio site (só o latim, que cobre o português), sem travar a primeira pintura */
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/instrument-sans-latin.woff2) format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 700 800; font-display: swap; src: url(fonts/bricolage-grotesque-latin.woff2) format("woff2"); }
 :root {
   --papel: #F1F3F7;
   --superficie: #FFFFFF;
@@ -143,7 +145,7 @@ main { overflow-x: clip; }
 #projetos .wrap > * { grid-column: 1; }
 #projetos .ancora3d { grid-column: 2; grid-row: 1 / span 4; align-self: start; position: sticky; top: calc(50vh - 150px); height: 300px; }
 .abertura { position: relative; }
-.anim .abertura h1, .anim .apelidos li, .anim .bio, .anim .contatos { visibility: hidden; }
+.anim .abertura h1, .anim .apelidos li { visibility: hidden; }
 
 /* marca-texto: no claro passa atrás da base das letras; no escuro desce para baixo delas,
    senão as pernas do "p" e do "j" ficam brancas sobre amarelo */
@@ -267,7 +269,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
       <p class="intro">Todos no ar.</p>
       <ol class="projetos">
         <li class="projeto" id="converter">
-          <div class="icone"><img src="img/converter.svg" alt="" width="76" height="76"></div>
+          <div class="icone"><img src="img/converter.svg" alt="" width="76" height="76" loading="lazy" decoding="async"></div>
           <div>
             <h3>Converter para Mac</h3>
             <p>Converte vídeo, áudio e imagem com o botão direito no Finder ou soltando na janela do app. Comprime vídeo para caber no WhatsApp e acerta a cor do vídeo do iPhone.</p>
@@ -279,7 +281,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
           </div>
         </li>
         <li class="projeto" id="organizador">
-          <div class="icone"><img src="img/organizador.svg" alt="" width="76" height="76"></div>
+          <div class="icone"><img src="img/organizador.svg" alt="" width="76" height="76" loading="lazy" decoding="async"></div>
           <div>
             <h3>Organizador para Mac</h3>
             <p>Organiza arquivos em pastas por assunto com o botão direito no Finder: boletos por mês de vencimento, notas fiscais, comprovantes, prints e fotos do WhatsApp. Mostra a proposta antes de mover qualquer coisa e deixa desfazer depois.</p>
@@ -291,7 +293,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
           </div>
         </li>
         <li class="projeto" id="auto-ajuste">
-          <div class="icone"><img src="img/auto-ajuste.png" alt="" width="76" height="76"></div>
+          <div class="icone"><img src="img/auto-ajuste.webp" alt="" width="76" height="76" loading="lazy" decoding="async"></div>
           <div>
             <h3>Auto Ajuste</h3>
             <p>Acerta o foco e a imagem torta do projetor usando a câmera do celular. O celular conversa direto com o projetor pelo Wi-Fi, sem nuvem e sem conta.</p>
@@ -302,7 +304,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
           </div>
         </li>
         <li class="projeto" id="videoke">
-          <div class="icone"><img src="img/videoke.png" alt="" width="76" height="76"></div>
+          <div class="icone"><img src="img/videoke.webp" alt="" width="76" height="76" loading="lazy" decoding="async"></div>
           <div>
             <h3>Videokê do Luiz</h3>
             <p>Fiz para o Luiz, um amigo que aluga videokê para festas. Cada convidado entra na fila pelo celular e recebe um aviso quando chega a vez de cantar.</p>
@@ -355,13 +357,26 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="wrap">Luiz Claudio. Feito com Claude Code e hospedado de graça no Cloudflare Pages.</div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
+<script>
+/* O GSAP só começa a baixar depois da primeira pintura: o texto aparece antes e a entrada anima em
+   seguida. Se o download falhar, o limite de 3 s lá no topo mostra o título sem animação. */
+const carregarScript = (src, integrity) => new Promise((ok, erro) => {
+  const s = document.createElement('script');
+  Object.assign(s, { src, integrity, onload: ok, onerror: erro });
+  document.head.appendChild(s);
+});
+const gsapPronto = new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0)))
+  .then(() => carregarScript('vendor/gsap-3.13.0.min.js', 'sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc'))
+  .then(() => Promise.all([
+    carregarScript('vendor/SplitText-3.13.0.min.js', 'sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q'),
+    carregarScript('vendor/ScrollTrigger-3.13.0.min.js', 'sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh'),
+  ]))
+  .catch(() => {});
+</script>
 <script>
 /* Abertura com GSAP: um momento só, na chegada, e curto (~1,2 s). Depois a página fica quieta.
    Qualquer falha aqui mostra o texto na hora em vez de deixá-lo escondido. */
-addEventListener('DOMContentLoaded', () => {
+gsapPronto.then(() => {
   const raiz = document.documentElement;
   const mostrar = () => raiz.classList.remove('anim');
   if (!raiz.classList.contains('anim')) return;
@@ -387,13 +402,13 @@ addEventListener('DOMContentLoaded', () => {
       h1.classList.add('o-espera');
       const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
       const linhas = gsap.utils.toArray('.apelidos li');
-      gsap.set([h1, linhas, '.bio', '.contatos'], { autoAlpha: 1 });
+      gsap.set([h1, linhas], { autoAlpha: 1 });
       mostrar();
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
         // a máscara só serve para a subida: depois volta o texto inteiro, sem corte nas letras
         .from(divisao.chars, { yPercent: 115, duration: .7, stagger: .035, onComplete: () => divisao.revert() })
         .from(linhas, { y: 24, autoAlpha: 0, duration: .6, stagger: .07 }, '-=.45')
-        .from(['.bio', '.contatos'], { y: 14, autoAlpha: 0, duration: .5, stagger: .06 }, '<.1');
+
       desenharMarca('.apelidos a', { duration: .5, stagger: .09 }).forEach((tw, i) => tl.add(tw, .55 + i * .09));
       // o amarelo varre o "o" logo depois que a letra sobe (a máscara das letras já saiu), na curva do marca-texto
       tl.call(() => h1.classList.replace('o-espera', 'o-varre'), null, .95)
@@ -408,95 +423,33 @@ addEventListener('DOMContentLoaded', () => {
           desenharMarca(h.firstChild, { duration: .9, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
         });
       }
-    } catch { document.querySelector('.abertura h1').classList.remove('o-espera', 'o-varre'); gsap.set(['.abertura h1', '.apelidos li', '.bio', '.contatos'], { clearProps: 'all' }); mostrar(); }
+    } catch { document.querySelector('.abertura h1').classList.remove('o-espera', 'o-varre'); gsap.set(['.abertura h1', '.apelidos li'], { clearProps: 'all' }); mostrar(); }
   });
 });
 </script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  },
-  "integrity": {
-    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28",
-    "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js": "sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9"
-  }
-}
-</script>
 <script>
-/* O "o" de oluiz.dev em 3D, com os projetos orbitando.
-   O three.js (~140 KB comprimido) só é baixado depois que a página abre, para não
-   atrasar o texto. Passar o mouse numa linha da abertura aumenta o projeto correspondente;
-   no celular, o dedo gira o "o" e um toque faz ele quicar. */
+/* O "o" de oluiz.dev em 3D, com os projetos orbitando. Quem desenha é o worker o3d.js, fora da
+   página, num OffscreenCanvas: assim o three.js não trava a rolagem nem o carregamento. Esta parte só
+   diz ao worker onde o "o" está (o topo, a coluna dos projetos ou o caminho entre eles) e repassa
+   mouse, dedo e foco. Sem OffscreenCanvas com worker, a página segue sem o 3D. */
 addEventListener('DOMContentLoaded', () => setTimeout(montar3D, 0));
 
-async function montar3D() {
+function montar3D() {
   const caixa = document.getElementById('cena3d');
   const ancora = document.getElementById('ancora3d');
   const secao = document.getElementById('projetos');
   if (!caixa) return;
-  const desistir = () => { caixa.remove(); ancora?.remove(); };
-  let THREE, RoomEnvironment;
-  try {
-    THREE = await import('three');
-    ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
-  } catch { desistir(); return; }                         // sem o three.js a página segue sem o 3D
+  const desistir = () => { caixa.remove(); ancora?.remove(); palco?.remove(); };
+  let palco = null;
+  if (!window.Worker || !('transferControlToOffscreen' in HTMLCanvasElement.prototype)) return desistir();
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let render;
-  try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
-  catch { desistir(); return; }                           // sem WebGL também
-  render.setPixelRatio(Math.min(devicePixelRatio, 2));
-  render.toneMapping = THREE.NeutralToneMapping;          // mantém o amarelo saturado
-  const palco = document.createElement('div');
+  palco = document.createElement('div');
   palco.className = 'palco3d';
   palco.setAttribute('aria-hidden', 'true');
-  palco.appendChild(render.domElement);
+  const tela = document.createElement('canvas');
+  palco.appendChild(tela);
   document.body.appendChild(palco);
-
-  const cena = new THREE.Scene();
-  cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), .04).texture;
-  cena.environmentIntensity = .9;
-  const cam = new THREE.PerspectiveCamera(32, 1, .1, 60);
-  const RAIO = 2.85;                                      // maior distância das bolinhas ao centro, com folga
-
-  const grupo = new THREE.Group();
-  grupo.rotation.set(.35, -.5, 0);
-  cena.add(grupo);
-
-  const o = new THREE.Mesh(
-    new THREE.TorusGeometry(1.3, .5, 72, 220),
-    new THREE.MeshPhysicalMaterial({ color: '#FFD23F', roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 }),
-  );
-  grupo.add(o);
-
-  const corTinta = () => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() || '#141B34';
-  const matBola = new THREE.MeshPhysicalMaterial({ color: corTinta(), roughness: .3, clearcoat: .6 });
-  const orbitas = [0, 1, 2, 3].map(i => {
-    const pivo = new THREE.Group();
-    pivo.rotation.set(1.1 + i * .55, i * 1.2, i * .8);
-    const bola = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 20), matBola);
-    const raio = [1.95, 2.15, 2.35, 2.05][i];            // cabe no RAIO mesmo com a bolinha em destaque
-    bola.position.x = raio;
-    pivo.add(bola);
-    grupo.add(pivo);
-    return { pivo, bola, raio, vel: .32 + i * .11, escala: 1, alvo: 1, turbo: 0, nasce: 1, abre: 1 };
-  });
-  document.querySelectorAll('[data-orbita]').forEach(a => {
-    const orb = orbitas[+a.dataset.orbita];
-    const liga = () => (orb.alvo = 2), desliga = () => (orb.alvo = 1);
-    a.addEventListener('pointerenter', liga); a.addEventListener('pointerleave', desliga);
-    a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
-  });
-  // na lista de projetos, o projeto que passa pelo meio da tela acende a bolinha dele
-  const orbitaDe = { converter: 0, 'auto-ajuste': 1, videoke: 2, organizador: 3 };
-  let emFoco = null;
-  const focoObs = new IntersectionObserver(es => es.forEach(e => {
-    const orb = orbitas[orbitaDe[e.target.id]];
-    if (e.isIntersecting) emFoco = orb; else if (emFoco === orb) emFoco = null;
-  }), { rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('.projeto').forEach(p => focoObs.observe(p));
 
   // No computador, a área do 3D no topo vai para o espaço livre à direita da bio, abaixo das linhas,
   // para nunca ficar por baixo do texto. No celular quem posiciona é o CSS (faixa acima do nome).
@@ -514,128 +467,96 @@ async function montar3D() {
       width: Math.max(hero.clientWidth - esquerda - 8, 0) + 'px', height: Math.max(base - topo, 0) + 'px',
     });
   };
-  const ajustar = () => { posicionar(); render.setSize(palco.clientWidth, palco.clientHeight, false); };
-  new ResizeObserver(ajustar).observe(hero);
-  addEventListener('resize', ajustar);
-  document.fonts.ready.then(ajustar);
-  ajustar();
 
-  // desenha a cena só dentro do retângulo onde o "o" está agora, com a câmera longe o bastante
-  // para ele e as órbitas caberem inteiros em qualquer formato de área
-  let limpo = false;
-  const desenhar = r => {
-    if (!r.width || !r.height || r.top > palco.clientHeight || r.top + r.height < 0) {
-      if (!limpo) { render.clear(); limpo = true; }
-      return;
+  // viagem: quando a seção de projetos sobe de 90% para 30% da altura da tela, o "o" sai do topo
+  // e vai para a coluna dos projetos (não com movimento reduzido)
+  const suave = x => x * x * (3 - 2 * x);
+  const retangulo = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
+  const estado = () => {
+    let k = 0;
+    if (!quieto && ancora && secao) {
+      const h = palco.clientHeight, topo = secao.getBoundingClientRect().top;
+      k = suave(Math.min(Math.max((h * .9 - topo) / (h * .6), 0), 1));
     }
-    limpo = false;
-    render.setViewport(r.left, palco.clientHeight - r.top - r.height, r.width, r.height);
-    cam.aspect = r.width / r.height;
-    cam.position.set(0, 0, RAIO / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect));
-    cam.updateProjectionMatrix();
-    render.render(cena, cam);
+    return { a: retangulo(caixa), b: ancora ? retangulo(ancora) : null, k, rolagem: scrollY };
   };
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => matBola.color.set(corTinta()));
 
-  // arrastar para os lados gira o "o" (com o dedo ou o mouse); um toque faz ele quicar e acelera as órbitas.
-  // pan-y deixa a rolagem vertical da página com o navegador, então tocar no 3D não prende a página.
-  // Com "reduzir movimento" ligado o arraste continua (é o próprio dedo movendo o "o"), sem embalo nem quique.
-  let giro = 0, velGiro = 0, arraste = null, aoTocar = null;
+  const corTinta = () => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() || '#141B34';
+  posicionar();
+  const w = new Worker('o3d.js', { type: 'module' });
+  w.onerror = desistir;
+  w.onmessage = ({ data }) => { if (data.t === 'falhou') { w.terminate(); desistir(); } };
+  const off = tela.transferControlToOffscreen();
+  w.postMessage({ t: 'inicio', canvas: off, dpr: Math.min(devicePixelRatio, 2), largura: palco.clientWidth, altura: palco.clientHeight,
+    cor: corTinta(), quieto, estado: estado() }, [off]);
+
+  // o worker só fica sabendo quando algo mudou, uma vez por quadro no máximo
+  let pedido = false;
+  const avisar = () => { if (pedido) return; pedido = true; requestAnimationFrame(() => { pedido = false; w.postMessage({ t: 'estado', estado: estado() }); }); };
+  addEventListener('scroll', avisar, { passive: true });
+  const ajustar = () => { posicionar(); w.postMessage({ t: 'tamanho', largura: palco.clientWidth, altura: palco.clientHeight }); avisar(); };
+  addEventListener('resize', ajustar);
+  new ResizeObserver(ajustar).observe(hero);
+  document.fonts.ready.then(ajustar);
+
+  // o worker só desenha enquanto o topo ou a seção de projetos estão na tela
+  const naTela = new Set();
+  const atualizarAtivo = () => w.postMessage({ t: 'ativo', ativo: !document.hidden && naTela.size > 0 });
+  new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? naTela.add(e.target) : naTela.delete(e.target)); atualizarAtivo(); })
+    .observe(hero);
+  if (secao) new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? naTela.add(e.target) : naTela.delete(e.target)); atualizarAtivo(); })
+    .observe(secao);
+  document.addEventListener('visibilitychange', atualizarAtivo);
+
+  // passar o mouse numa linha da abertura aumenta o projeto dela
+  document.querySelectorAll('[data-orbita]').forEach(a => {
+    const i = +a.dataset.orbita, liga = () => w.postMessage({ t: 'alvo', i, v: 2 }), desliga = () => w.postMessage({ t: 'alvo', i, v: 1 });
+    a.addEventListener('pointerenter', liga); a.addEventListener('pointerleave', desliga);
+    a.addEventListener('focus', liga); a.addEventListener('blur', desliga);
+  });
+  // na lista de projetos, o projeto que passa pelo meio da tela acende a bolinha dele
+  const orbitaDe = { converter: 0, 'auto-ajuste': 1, videoke: 2, organizador: 3 };
+  let foco = -1;
+  const focoObs = new IntersectionObserver(es => es.forEach(e => {
+    const i = orbitaDe[e.target.id] ?? -1;
+    if (e.isIntersecting) foco = i; else if (foco === i) foco = -1;
+    w.postMessage({ t: 'estado', estado: { foco } });
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.projeto').forEach(p => focoObs.observe(p));
+
+  // o mouse inclina o "o"
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;                // no celular quem gira o "o" é o dedo
+    w.postMessage({ t: 'mira', x: (e.clientX / innerWidth - .5) * .9, y: (e.clientY / innerHeight - .5) * .7 });
+  }, { passive: true });
+
+  // arrastar para os lados gira o "o" (dedo ou mouse); um toque faz ele quicar.
+  // pan-y deixa a rolagem vertical com o navegador, então tocar no 3D não prende a página.
+  let arraste = null;
   const pegavel = el => {
     Object.assign(el.style, { pointerEvents: 'auto', touchAction: 'pan-y', cursor: 'grab' });
-    const soltar = () => { arraste = null; el.style.cursor = 'grab'; };
+    const soltar = () => { arraste = null; el.style.cursor = 'grab'; w.postMessage({ t: 'solta' }); };
     el.addEventListener('pointerdown', e => {
       arraste = { x: e.clientX, andou: 0 };
-      velGiro = 0;
       el.style.cursor = 'grabbing';
       try { el.setPointerCapture(e.pointerId); } catch {}
+      w.postMessage({ t: 'segura' });
     });
     el.addEventListener('pointermove', e => {
       if (!arraste) return;
       const dx = e.clientX - arraste.x;
       arraste.x = e.clientX; arraste.andou += Math.abs(dx);
-      giro += dx * .02; velGiro = dx * .02;
+      w.postMessage({ t: 'arrasta', dx });
     });
-    el.addEventListener('pointerup', () => {
-      if (quieto) velGiro = 0;                            // sem embalo depois de soltar
-      if (arraste && arraste.andou < 6 && aoTocar) aoTocar(); // foi um toque, não um arraste
-      soltar();
-    });
+    el.addEventListener('pointerup', () => { if (arraste && arraste.andou < 6) w.postMessage({ t: 'toque' }); soltar(); });
     el.addEventListener('pointercancel', soltar);
   };
   pegavel(caixa);
   if (ancora && !quieto) pegavel(ancora);
 
-  // movimento reduzido: o "o" gira bem devagar, sem o quique da entrada nem o do toque, e não viaja na rolagem
-  const ritmo = quieto ? .2 : 1;
-
-  // entrada: o "o" se desenha como um traço de caneta (como o marca-texto das linhas)
-  // e as bolinhas saem de dentro dele para as órbitas
-  if (window.gsap && !quieto) {
-    const geoInteira = o.geometry, arco = { v: .001 };
-    const tl = gsap.timeline({ delay: .2 });
-    tl.to(arco, { v: Math.PI * 2, duration: 1.2, ease: 'power2.inOut',
-      onUpdate: () => { if (o.geometry !== geoInteira) o.geometry.dispose(); o.geometry = new THREE.TorusGeometry(1.3, .5, 48, 120, arco.v); },
-      onComplete: () => { o.geometry.dispose(); o.geometry = geoInteira; } });
-    tl.fromTo(orbitas, { abre: 0 }, { abre: 1, duration: .9, stagger: .08, ease: 'power3.out' }, '-=.35');
-    tl.fromTo(orbitas, { nasce: 0 }, { nasce: 1, duration: .3, stagger: .08, ease: 'power1.out' }, '<');
-  }
-
-  // o mouse inclina o "o"; a rolagem gira um pouco mais
-  const mira = { x: 0, y: 0 }, atual = { x: 0, y: 0 };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;                // no celular quem gira o "o" é o dedo (acima)
-    mira.x = (e.clientX / innerWidth - .5) * .9;
-    mira.y = (e.clientY / innerHeight - .5) * .7;
-  }, { passive: true });
-
-  if (!quieto) aoTocar = () => {
-    if (window.gsap) gsap.fromTo(o.scale, { x: .72, y: .72, z: .72 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: true });
-    for (const orb of orbitas) orb.turbo = 7;
-  };
-
-  // viagem: quando a seção de projetos sobe de 90% para 30% da altura da tela, o "o" sai do topo
-  // e vai para a coluna dos projetos, dando uma volta e se inclinando no caminho
-  const suave = x => x * x * (3 - 2 * x);
-  const viagem = () => {
-    if (quieto || !ancora || !secao) return 0;
-    const topo = secao.getBoundingClientRect().top, h = palco.clientHeight;
-    return suave(Math.min(Math.max((h * .9 - topo) / (h * .6), 0), 1));
-  };
-  const misturar = (a, b, k) => ({ left: a.left + (b.left - a.left) * k, top: a.top + (b.top - a.top) * k,
-    width: a.width + (b.width - a.width) * k, height: a.height + (b.height - a.height) * k });
-
-  // o laço só roda enquanto o topo ou a seção de projetos estão na tela
-  const naTela = new Set();
-  let rodando = false, ultimo = performance.now(), t = 0;
-  const retomar = () => { if (rodando || document.hidden || !naTela.size) return; rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); };
-  const telaObs = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? naTela.add(e.target) : naTela.delete(e.target)); retomar(); });
-  telaObs.observe(hero); if (secao) telaObs.observe(secao);
-  document.addEventListener('visibilitychange', retomar);
-  function quadro(agora) {
-    if (document.hidden || !naTela.size) { rodando = false; render.clear(); limpo = true; return; }
-    const dt = Math.min((agora - ultimo) / 1000, .05) * ritmo; ultimo = agora; t += dt;
-    atual.x += (mira.x - atual.x) * .05;
-    atual.y += (mira.y - atual.y) * .05;
-    if (!arraste) { giro += velGiro; velGiro *= .94; }    // solto, o giro continua e vai parando
-    const k = viagem();
-    o.rotation.x = t * .25 + atual.y;
-    o.rotation.y = t * .35 + atual.x + scrollY * .0025 + giro + k * Math.PI * 2;
-    grupo.rotation.z = Math.sin(k * Math.PI) * .45;       // inclina no meio do caminho, como uma curva
-    for (const orb of orbitas) {
-      orb.pivo.rotation.z += orb.vel * (1 + orb.turbo) * dt;
-      orb.turbo *= .96;
-      const alvo = k > .5 && emFoco === orb ? 2.1 : orb.alvo;
-      orb.escala += (alvo - orb.escala) * .12;
-      orb.bola.scale.setScalar(orb.escala * Math.max(orb.nasce, .001));
-      orb.bola.position.x = orb.raio * orb.abre;
-    }
-    const a = caixa.getBoundingClientRect();
-    desenhar(k > 0 ? misturar(a, ancora.getBoundingClientRect(), k) : a);
-    requestAnimationFrame(quadro);
-  }
-  retomar();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => w.postMessage({ t: 'cor', cor: corTinta() }));
 }
 </script>
 </body>
+<!--/email_off-->
 </html>
