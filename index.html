@@ -35,15 +35,6 @@
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>
-  // Esconde a abertura só se for animar. Se a animação não começar em 3 s (biblioteca
-  // fora do ar, erro no script, rede lenta), mostra o texto assim mesmo.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const raiz = document.documentElement;
-    raiz.classList.add('anim');
-    setTimeout(() => { if (!raiz.dataset.abriu) raiz.classList.remove('anim'); }, 3000);
-  }
-</script>
 <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {
@@ -120,12 +111,7 @@ a { color: inherit; }
 /* na entrada o "o" do título sobe na cor do texto; depois o amarelo atravessa a letra da esquerda para
    a direita, no mesmo movimento do marca-texto das linhas (o fundo recortado pelo texto faz de máscara) */
 @property --o-preenche { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
-.abertura h1.o-espera .o-marca { color: inherit; }
-.abertura h1.o-varre .o-marca {
-  color: transparent;
-  background: linear-gradient(var(--o-cor), var(--o-cor)) 0 0 / var(--o-preenche) 100% no-repeat, linear-gradient(var(--tinta), var(--tinta));
-  -webkit-background-clip: text; background-clip: text;
-}
+@property --mx { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
 .topo nav { display: flex; gap: 20px; }
 .topo nav a { text-decoration: none; color: var(--tinta-suave); padding-block: 8px; }
 .topo nav a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
@@ -145,15 +131,14 @@ main { overflow-x: clip; }
 #projetos .wrap > * { grid-column: 1; }
 #projetos .ancora3d { grid-column: 2; grid-row: 1 / span 4; align-self: start; position: sticky; top: calc(50vh - 150px); height: 300px; }
 .abertura { position: relative; }
-.anim .abertura h1, .anim .apelidos li { visibility: hidden; }
 
 /* marca-texto: no claro passa atrás da base das letras; no escuro desce para baixo delas,
    senão as pernas do "p" e do "j" ficam brancas sobre amarelo */
-.marcado { background: linear-gradient(var(--marca), var(--marca)) 0 88% / 100% .28em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.marcado { background: linear-gradient(var(--marca), var(--marca)) 0 88% / var(--mx) .28em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .marcado { background-position: 0 100%; background-size: 100% .14em; padding-bottom: .06em; }
+  :root:not([data-theme="light"]) .marcado { background-position: 0 100%; background-size: var(--mx) .14em; padding-bottom: .06em; }
 }
-:root[data-theme="dark"] .marcado { background-position: 0 100%; background-size: 100% .14em; padding-bottom: .06em; }
+:root[data-theme="dark"] .marcado { background-position: 0 100%; background-size: var(--mx) .14em; padding-bottom: .06em; }
 
 /* abertura: "o Luiz do Converter, do projetor…" — o elemento marcante da página */
 .abertura { padding: 48px 0 72px; }
@@ -223,6 +208,27 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   .projeto { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
   .icone { width: 56px; height: 56px; border-radius: 14px; }
 }
+/* entrada: as letras sobem, as linhas entram, o marca-texto se desenha e o amarelo varre o "o".
+   Tudo em CSS, então começa junto com a primeira pintura e não baixa biblioteca nenhuma. */
+@media (prefers-reduced-motion: no-preference) {
+  .abertura h1 .ch { display: inline-block; animation: sobe .7s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 90ms) both; }
+  .apelidos li { animation: entra .6s cubic-bezier(.16, 1, .3, 1) calc(250ms + var(--i) * 70ms) both; }
+  .apelidos a.marcado { animation: marca .5s cubic-bezier(.45, 0, .55, 1) calc(550ms + var(--j) * 90ms) both; }
+  .abertura h1 .o-marca {
+    color: transparent;
+    background: linear-gradient(var(--o-cor), var(--o-cor)) 0 0 / var(--o-preenche) 100% no-repeat, linear-gradient(var(--tinta), var(--tinta));
+    -webkit-background-clip: text; background-clip: text;
+    padding: 0 .08em; margin: 0 -.08em;          /* folga para o desenho do "o" que passa da caixa da letra */
+    animation: varre .6s cubic-bezier(.45, 0, .55, 1) .95s both;
+  }
+  /* títulos das seções: o marca-texto espera a seção chegar na tela */
+  .marca-rolagem { --mx: 0%; transition: --mx .9s cubic-bezier(.45, 0, .55, 1); }
+  .marca-rolagem.visto { --mx: 100%; }
+}
+@keyframes sobe { from { transform: translateY(70%); opacity: 0; } }
+@keyframes entra { from { transform: translateY(24px); opacity: 0; } }
+@keyframes marca { from { --mx: 0%; } }
+@keyframes varre { from { --o-preenche: 0%; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
@@ -246,11 +252,11 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <div class="hero3d">
   <div class="cena3d" id="cena3d" aria-hidden="true"></div>
   <div class="wrap abertura">
-    <h1><span class="o-marca">o</span> Luiz</h1>
+    <h1><span class="ch" style="--i:0"><span class="o-marca">o</span></span> <span class="ch" style="--i:1">Luiz</span></h1>
     <ul class="apelidos" aria-label="Projetos">
-      <li><a class="marcado" href="#converter" data-orbita="0">do Converter</a> <span class="resto">e do</span> <a class="marcado" href="#organizador" data-orbita="3">Organizador para Mac,</a></li>
-      <li><a class="marcado" href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
-      <li><span class="resto">e do </span><a class="marcado" href="#videoke" data-orbita="2">videokê do outro Luiz.</a></li>
+      <li style="--i:0"><a class="marcado" style="--j:0" href="#converter" data-orbita="0">do Converter</a> <span class="resto">e do</span> <a class="marcado" style="--j:1" href="#organizador" data-orbita="3">Organizador para Mac,</a></li>
+      <li style="--i:1"><a class="marcado" style="--j:2" href="#auto-ajuste" data-orbita="1">do projetor que se ajusta sozinho</a></li>
+      <li style="--i:2"><span class="resto">e do </span><a class="marcado" style="--j:3" href="#videoke" data-orbita="2">videokê do outro Luiz.</a></li>
     </ul>
     <p class="bio">Sou <strong>Luiz Claudio</strong>, engenheiro full stack no Rio de Janeiro. Comecei no mobile, com React Native, e fui descendo até o back-end e o banco de dados. Gosto do código que ninguém vê: a fila que não trava, a API que aguenta o pico, o bug corrigido pela causa.</p>
     <p class="bio">De dia trabalho numa plataforma de IoT. No resto do tempo faço apps pequenos para problemas que eu mesmo tenho, e solto para quem quiser usar.</p>
@@ -265,7 +271,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
   <section id="projetos" aria-labelledby="t-projetos">
     <div class="wrap">
       <div class="ancora3d" id="ancora3d" aria-hidden="true"></div>
-      <h2 id="t-projetos">Projetos</h2>
+      <h2 id="t-projetos"><span class="marcado marca-rolagem">Projetos</span></h2>
       <p class="intro">Todos no ar.</p>
       <ol class="projetos">
         <li class="projeto" id="converter">
@@ -322,7 +328,7 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 
   <section id="agentes" aria-labelledby="t-agentes">
     <div class="wrap">
-      <h2 id="t-agentes">Com agentes de código</h2>
+      <h2 id="t-agentes"><span class="marcado marca-rolagem">Com agentes de código</span></h2>
       <p class="intro">Uso o Claude Code todo dia, no trabalho e nos projetos pessoais. Mais do que pedir código, monto o ambiente para os agentes trabalharem com regras claras e com alguém conferindo o resultado. O Converter e esta página foram feitos assim.</p>
       <dl class="agentes-lista">
         <div><dt>Um agente para cada parte do sistema</dt><dd>Agentes especialistas para API, telas, alarmes e investigação de dados, cada um com as regras daquela área e acesso só ao que precisa.</dd></div>
@@ -332,14 +338,14 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
         <div><dt>Teste no aparelho, não só no código</dt><dd>O agente abre o app no simulador do iPhone e no emulador Android, toca na tela e confere o que aparece antes de dizer que terminou.</dd></div>
         <div><dt>Ferramentas para o próprio Claude Code</dt><dd>Fiz o Placar, um painel lateral com o checklist e o histórico de cada sessão, além de hooks e regras para escolher o modelo e o esforço certos para cada tarefa.</dd></div>
       </dl>
-      <p class="regra"><span class="marcado marca-regra">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</span></p>
+      <p class="regra"><span class="marcado marca-rolagem">A IA escreve, eu assino: só entra o que eu consigo explicar e vi funcionando.</span></p>
     </div>
   </section>
 
   <section id="jeito" aria-labelledby="t-jeito">
     <div class="wrap jeito">
       <div>
-        <h2 id="t-jeito">Como eu trabalho</h2>
+        <h2 id="t-jeito"><span class="marcado marca-rolagem">Como eu trabalho</span></h2>
         <p>Antes de corrigir um bug, escrevo o teste que reproduz o problema. Prefiro mudança pequena, que dá para revisar, e biblioteca pronta quando ela resolve.</p>
         <p>Já integrei um sistema a um motor de crédito, onde um erro custa dinheiro de verdade, fiz um app que acha produto no estoque por RFID e criei uma ferramenta interna sem código que acabou com pedidos repetidos ao time de desenvolvimento. Também participei de um freela em equipe, o NerdOfertas.</p>
         <p>Escrevo sobre programação com IA, React Native e back-end <a href="https://www.linkedin.com/in/luizincode/">no LinkedIn</a>.</p>
@@ -358,81 +364,20 @@ footer { padding: 36px 0 52px; border-top: 1px solid var(--linha); color: var(--
 </footer>
 
 <script>
-/* O GSAP só começa a baixar depois da primeira pintura: o texto aparece antes e a entrada anima em
-   seguida. Se o download falhar, o limite de 3 s lá no topo mostra o título sem animação. */
-const carregarScript = (src, integrity) => new Promise((ok, erro) => {
-  const s = document.createElement('script');
-  Object.assign(s, { src, integrity, onload: ok, onerror: erro });
-  document.head.appendChild(s);
-});
-const gsapPronto = new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0)))
-  .then(() => carregarScript('vendor/gsap-3.13.0.min.js', 'sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc'))
-  .then(() => Promise.all([
-    carregarScript('vendor/SplitText-3.13.0.min.js', 'sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q'),
-    carregarScript('vendor/ScrollTrigger-3.13.0.min.js', 'sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh'),
-  ]))
-  .catch(() => {});
-</script>
-<script>
-/* Abertura com GSAP: um momento só, na chegada, e curto (~1,2 s). Depois a página fica quieta.
-   Qualquer falha aqui mostra o texto na hora em vez de deixá-lo escondido. */
-gsapPronto.then(() => {
-  const raiz = document.documentElement;
-  const mostrar = () => raiz.classList.remove('anim');
-  if (!raiz.classList.contains('anim')) return;
-  if (!window.gsap || !window.SplitText) return mostrar();
-
-  // termina o marca-texto no tamanho que o CSS define (que muda no tema escuro)
-  const desenharMarca = (alvos, extra) => gsap.utils.toArray(alvos).map(el => {
-    const fim = getComputedStyle(el).backgroundSize;
-    return gsap.fromTo(el, { backgroundSize: '0% ' + fim.split(' ')[1] },
-      { backgroundSize: fim, ease: 'power2.inOut', clearProps: 'backgroundSize', ...extra });
-  });
-
-  try {
-    gsap.registerPlugin(SplitText);
-    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-  } catch { return mostrar(); }
-
-  document.fonts.ready.then(() => {
-    if (!raiz.classList.contains('anim')) return;          // o limite de 3 s já mostrou o texto
-    try {
-      raiz.dataset.abriu = '1';
-      const h1 = document.querySelector('.abertura h1');
-      h1.classList.add('o-espera');
-      const divisao = SplitText.create(h1, { type: 'chars', mask: 'chars' });
-      const linhas = gsap.utils.toArray('.apelidos li');
-      gsap.set([h1, linhas], { autoAlpha: 1 });
-      mostrar();
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
-        // a máscara só serve para a subida: depois volta o texto inteiro, sem corte nas letras
-        .from(divisao.chars, { yPercent: 115, duration: .7, stagger: .035, onComplete: () => divisao.revert() })
-        .from(linhas, { y: 24, autoAlpha: 0, duration: .6, stagger: .07 }, '-=.45')
-
-      desenharMarca('.apelidos a', { duration: .5, stagger: .09 }).forEach((tw, i) => tl.add(tw, .55 + i * .09));
-      // o amarelo varre o "o" logo depois que a letra sobe (a máscara das letras já saiu), na curva do marca-texto
-      tl.call(() => h1.classList.replace('o-espera', 'o-varre'), null, .95)
-        .fromTo(h1, { '--o-preenche': '0%' }, { '--o-preenche': '100%', duration: .6, ease: 'power2.inOut',
-          onComplete: () => { h1.classList.remove('o-varre'); h1.style.removeProperty('--o-preenche'); } }, .95);
-
-      if (window.ScrollTrigger) {
-        desenharMarca('.marca-regra', { duration: 1.1, scrollTrigger: { trigger: '.regra', start: 'top 80%', once: true } });
-        // o marca-texto se desenha sob o título de cada seção quando ela chega na tela
-        document.querySelectorAll('section h2').forEach(h => {
-          h.innerHTML = '<span class="marcado">' + h.innerHTML + '</span>';
-          desenharMarca(h.firstChild, { duration: .9, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
-        });
-      }
-    } catch { document.querySelector('.abertura h1').classList.remove('o-espera', 'o-varre'); gsap.set(['.abertura h1', '.apelidos li'], { clearProps: 'all' }); mostrar(); }
-  });
-});
+// o marca-texto dos títulos se desenha quando a seção chega na tela
+const vistos = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('visto');
+  vistos.unobserve(e.target);
+}), { rootMargin: '0px 0px -15% 0px' });
+document.querySelectorAll('.marca-rolagem').forEach(el => vistos.observe(el));
 </script>
 <script>
 /* O "o" de oluiz.dev em 3D, com os projetos orbitando. Quem desenha é o worker o3d.js, fora da
    página, num OffscreenCanvas: assim o three.js não trava a rolagem nem o carregamento. Esta parte só
    diz ao worker onde o "o" está (o topo, a coluna dos projetos ou o caminho entre eles) e repassa
    mouse, dedo e foco. Sem OffscreenCanvas com worker, a página segue sem o 3D. */
-addEventListener('DOMContentLoaded', () => setTimeout(montar3D, 0));
+addEventListener('load', () => setTimeout(montar3D, 0));
 
 function montar3D() {
   const caixa = document.getElementById('cena3d');
